@@ -12,37 +12,50 @@
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 
-# One public address: the site's Netlify name forwards to the store's domain (deploy previews keep
-# their own names). Shopify's webhooks go to the domain itself (Shopify does not follow redirects).
+# One public address: stephenasmithshop.com. The site's Netlify name forwards to it (deploy previews
+# keep their own names). Shopify's webhooks go to the domain itself (Shopify does not follow redirects).
 [[redirects]]
   from = "https://straight-shooter-merch.netlify.app/*"
-  to = "https://straightshootershop.com/:splat"
+  to = "https://stephenasmithshop.com/:splat"
   status = 301
   force = true
 
-# stephenasmithshop.com is the link handed out: it and its www forward to the shop, same path (domain
-# aliases of this site, DNS at GoDaddy). Both schemes, so a plain http:// link takes one hop.
-[[redirects]]
-  from = "https://stephenasmithshop.com/*"
-  to = "https://straightshootershop.com/:splat"
-  status = 301
-  force = true
-
-[[redirects]]
-  from = "http://stephenasmithshop.com/*"
-  to = "https://straightshootershop.com/:splat"
-  status = 301
-  force = true
-
+# Its www and the shop's first address (straightshootershop.com, in links and emails already sent)
+# forward to it, same path: domain aliases of this site, DNS at GoDaddy. Both schemes, so a plain
+# http:// link takes one hop.
 [[redirects]]
   from = "https://www.stephenasmithshop.com/*"
-  to = "https://straightshootershop.com/:splat"
+  to = "https://stephenasmithshop.com/:splat"
   status = 301
   force = true
 
 [[redirects]]
   from = "http://www.stephenasmithshop.com/*"
-  to = "https://straightshootershop.com/:splat"
+  to = "https://stephenasmithshop.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://straightshootershop.com/*"
+  to = "https://stephenasmithshop.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://straightshootershop.com/*"
+  to = "https://stephenasmithshop.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.straightshootershop.com/*"
+  to = "https://stephenasmithshop.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "http://www.straightshootershop.com/*"
+  to = "https://stephenasmithshop.com/:splat"
   status = 301
   force = true
 

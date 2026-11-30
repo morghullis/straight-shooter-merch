@@ -27,7 +27,7 @@ loadEnvFile();
 const F = SHOP_FIELDS.discountStickers;
 const MAX_ATTEMPTS = 2;
 const MIN_BALANCE = Number(process.env.MESHY_MIN_BALANCE ?? 100);
-const SITE = (process.env.SITE_URL || "https://straightshootershop.com").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://stephenasmithshop.com").replace(/\/$/, "");
 const argv = process.argv.slice(2);
 const value = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : null);
 const check = argv.includes("--check");

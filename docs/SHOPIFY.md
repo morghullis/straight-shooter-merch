@@ -130,14 +130,14 @@ Subscribers hear about new products and collections from **Shopify Messaging**, 
 
 ## 7. Your own domain
 
-One domain, two jobs (live since 2026-11-17 UTC with `straightshootershop.com`, registered at GoDaddy):
+One domain, two jobs. The site is `stephenasmithshop.com` since 2026-11-30 (before: `straightshootershop.com`, since 2026-11-17); both are registered at GoDaddy.
 
 | Address | Serves | DNS (at the registrar) | Where it is set up |
 | --- | --- | --- | --- |
-| `straightshootershop.com` | this site | `A @ 75.2.60.5` (Netlify) | Netlify → Domain management (custom domain, HTTPS by Let's Encrypt) |
-| `www.straightshootershop.com` | forwards to the one above | `CNAME www <site>.netlify.app` | Netlify (domain alias) |
+| `stephenasmithshop.com` | this site | `A @ 75.2.60.5` (Netlify) | Netlify → Domain management (**primary** custom domain, HTTPS by Let's Encrypt) |
+| `www.stephenasmithshop.com` | forwards to the one above | `CNAME www stephenasmithshop.com` | Netlify (domain alias) + redirect rules in `netlify.toml` |
+| `straightshootershop.com` (+ `www`) | the first address, still in links and emails already sent: forwards to `stephenasmithshop.com`, same path (301) | `A @ 75.2.60.5`, `CNAME www <site>.netlify.app` | Netlify (domain aliases) + redirect rules in `netlify.toml` |
 | `checkout.straightshootershop.com` | Shopify checkout, order status, Shopify's pages | `CNAME checkout shops.myshopify.com` | Shopify → Settings → Domains, **Primary** |
-| `stephenasmithshop.com` (+ `www`) | the link handed out: forwards to `straightshootershop.com`, same path (301) | `A @ 75.2.60.5`, `CNAME www stephenasmithshop.com` | Netlify (domain aliases) + redirect rules in `netlify.toml` |
 
 Another domain that should lead to the shop: add it (and its `www`) as domain aliases on Netlify, add its redirect rules to `netlify.toml` and its address to `REDIRECT_DOMAINS` in `.github/workflows/site-health.yml`, then point its DNS at Netlify. Netlify's redirect works on `https://` links too, unlike a registrar's plain forwarding.
 
@@ -147,11 +147,12 @@ Moving the site to a new address, in this order (each step keeps the site workin
 
 1. Connect `checkout.<domain>` in Shopify, make it **Primary**, and check that a checkout from the site opens there.
 2. At the registrar: `A @` → `75.2.60.5`, `CNAME www` → `<site>.netlify.app`. Leave Shopify's `checkout` and verification records alone.
-3. Netlify: add the domain and `www` as an alias; HTTPS follows within minutes.
+3. Netlify: add the domain and `www` (as aliases first; HTTPS follows within minutes), then make the new domain the **primary** custom domain and keep the old one as an alias. In `netlify.toml`, the old addresses (and the Netlify name) forward to the new one; list them in `REDIRECT_DOMAINS`.
 4. Shopify → Settings → Domains: **delete** the domain and `www` there (only the connection: the domain stays at the registrar). Shopify then shows "Invalid DNS" until they are gone; never press *Connect automatically*, it would point the domain back at Shopify.
 5. Webhooks: `node tools/pipeline/register-webhooks.mjs https://<domain>` (it removes the ones on the old address; Shopify refuses webhooks to a domain still connected to the store, hence step 4 first).
 6. Customer Account API (section 6): add `https://<domain>/account/authorize`, origin `https://<domain>` and logout `https://<domain>/account`; set `NEXT_PUBLIC_SITE_URL=https://<domain>` on Netlify and redeploy.
-7. `node scripts/check-site.mjs https://<domain>`, a sign-in, and a checkout.
+7. Online Store → Themes → the published *Redirect to …* theme → Edit code → `layout/theme.liquid`: point its redirect at the new domain (Shopify's pages on `checkout.` send shoppers there).
+8. `node scripts/check-site.mjs https://<domain>`, a sign-in, and a checkout.
 
 ## What to know before launch
 
