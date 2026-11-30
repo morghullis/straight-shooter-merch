@@ -9,7 +9,7 @@ import { loadEnvFile, sleep } from "./lib/env.mjs";
 import { check, gql, setTag } from "./lib/shopify.mjs";
 
 loadEnvFile();
-const SITE = (process.env.SITE_URL || "https://straightshootershop.com").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || "https://stephenasmithshop.com").replace(/\/$/, "");
 const dryRun = process.argv.includes("--dry-run");
 
 async function discountedNow() {

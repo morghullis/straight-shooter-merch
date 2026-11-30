@@ -20,7 +20,7 @@ It uses the same app and keys as the coupon popup (`SHOPIFY_COUPON_CLIENT_ID` / 
 
 ```liquid
 <div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;color:#14110a">
-<p style="margin:0 0 4px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8a6a1f">Contact form · straightshootershop.com</p>
+<p style="margin:0 0 4px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#8a6a1f">Contact form · stephenasmithshop.com</p>
 <h2 style="margin:0 0 16px;font-size:22px">{{ customer.firstName | escape }} {{ customer.lastName | escape }} wrote to us</h2>
 <p style="margin:0 0 16px;font-size:15px;line-height:1.6"><strong>Email:</strong> {{ customer.email }}{% if customer.phone %}<br><strong>Phone:</strong> {{ customer.phone }}{% endif %}</p>
 <div style="margin:0 0 20px;padding:14px 16px;border-left:4px solid #f0ac28;background:#faf6ea;font-size:15px;line-height:1.6;white-space:pre-wrap">{{ customer.contactMessage.value | escape }}</div>

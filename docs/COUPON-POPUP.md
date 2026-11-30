@@ -72,7 +72,7 @@ Shopify only takes it with `<!DOCTYPE html>` on the first line (the code that re
 <p style="margin:0 0 16px">Thanks for joining the Straight Shooter Shop. Here is your personal code for <strong>10% off your first order</strong>:</p>
 <p style="margin:0 0 16px;padding:14px 16px;border-left:4px solid #f0ac28;background:#fbf6e9;font-family:'Courier New',Courier,monospace;font-size:22px;font-weight:bold;letter-spacing:1px">{{ code }}</p>
 <p style="margin:0 0 16px">Type it in at checkout with this same email. No minimum. It works once, on your first order. Items already on sale, like the HBCU Life collection, are not included.</p>
-<p style="margin:0 0 24px"><a href="https://straightshootershop.com/collections/all" style="color:#14110a;font-weight:bold">Shop the official merch &rarr;</a></p>
+<p style="margin:0 0 24px"><a href="https://stephenasmithshop.com/collections/all" style="color:#14110a;font-weight:bold">Shop the official merch &rarr;</a></p>
 <p style="margin:0">Talk soon,<br>The Straight Shooter Shop team</p>
 </td></tr>
 <tr><td style="padding-top:32px;border-top:1px solid #eeeeee;font-size:12px;line-height:1.6;color:#888888">{{ shop.name }} &middot; {{ shop.address.address1 }}, {{ shop.address.city }}, {{ shop.address.province }} {{ shop.address.zip }}<br>{{ unsubscribe_link }}</td></tr>

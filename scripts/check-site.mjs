@@ -1,7 +1,7 @@
 // Health check of a deployed site (production by default), with Node 20+ and nothing installed:
 //
 //   node scripts/check-site.mjs [https://site]
-//   PUBLIC_SITE_URL=https://straightshootershop.com node scripts/check-site.mjs https://deploy-preview-8--straight-shooter-merch.netlify.app
+//   PUBLIC_SITE_URL=https://stephenasmithshop.com node scripts/check-site.mjs https://deploy-preview-8--straight-shooter-merch.netlify.app
 //
 // It checks what broke or could have broken before (see docs/INCIDENTS.md): pages answer, every
 // optimised image is a real and distinct picture (one image everywhere = broken image route), no page
@@ -12,10 +12,10 @@
 // PUBLIC_SITE_URL: the address the site was built for (NEXT_PUBLIC_SITE_URL), when checking a deploy
 // preview of it: sign-in hands Shopify that address's callback, not the preview's.
 // REDIRECT_DOMAINS: addresses that must forward to the site, same path, in one permanent redirect
-// (comma-separated, e.g. https://stephenasmithshop.com,https://www.straightshootershop.com).
+// (comma-separated, e.g. https://www.stephenasmithshop.com,https://straightshootershop.com).
 import { createHash } from "node:crypto";
 
-const target = process.argv[2] || process.env.SITE_URL || "https://straightshootershop.com";
+const target = process.argv[2] || process.env.SITE_URL || "https://stephenasmithshop.com";
 if (!URL.canParse(target) || !/^https?:$/.test(new URL(target).protocol)) {
   console.error(`Not a site address: ${JSON.stringify(target)} (expected something like https://my-site.netlify.app)`);
   process.exit(2);
