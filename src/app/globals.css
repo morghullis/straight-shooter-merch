@@ -254,7 +254,7 @@ button.tape-surface:active:not(:disabled)::before {
 /* would count as the page's largest paint (Google's LCP) and push it   */
 /* past 3 s. Painted through luminance masks it looks the same and is   */
 /* not counted: black through the inverted paper (a multiply by the     */
-/* paper), white through the concrete. Older browsers keep the images.  */
+/* paper), off-white through the concrete. Older browsers keep the images.  */
 /* ------------------------------------------------------------------ */
 
 @layer components {
@@ -267,12 +267,14 @@ button.tape-surface:active:not(:disabled)::before {
 }
 @supports (mask-mode: luminance) {
   .popup-paper {
-    background: #000;
+    /* near-black with a little red, as the warm paper darkens the gold */
+    background: #401400;
     mix-blend-mode: normal;
     mask: url("/images/art/tex-paper-inv.webp") 0 0 / cover no-repeat luminance;
   }
   .popup-concrete {
-    background: #fff;
+    /* warm off-white: at the stub's 35% it matches the concrete image's own tone */
+    background: #e5e2ca;
     mask: url("/images/art/tex-concrete.webp") 0 0 / cover no-repeat luminance;
   }
 }
