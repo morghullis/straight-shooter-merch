@@ -137,7 +137,8 @@ One domain, two jobs. The site is `stephenasmithshop.com` since 2026-11-30 (befo
 | `stephenasmithshop.com` | this site | `A @ 75.2.60.5` (Netlify) | Netlify → Domain management (**primary** custom domain, HTTPS by Let's Encrypt) |
 | `www.stephenasmithshop.com` | forwards to the one above | `CNAME www stephenasmithshop.com` | Netlify (domain alias) + redirect rules in `netlify.toml` |
 | `straightshootershop.com` (+ `www`) | the first address, still in links and emails already sent: forwards to `stephenasmithshop.com`, same path (301) | `A @ 75.2.60.5`, `CNAME www <site>.netlify.app` | Netlify (domain aliases) + redirect rules in `netlify.toml` |
-| `checkout.straightshootershop.com` | Shopify checkout, order status, Shopify's pages | `CNAME checkout shops.myshopify.com` | Shopify → Settings → Domains, **Primary** |
+| `checkout.stephenasmithshop.com` | Shopify checkout, order status, Shopify's emails and pages (since 2026-11-30) | `CNAME checkout shops.myshopify.com` | Shopify → Settings → Domains, **Primary** |
+| `checkout.straightshootershop.com` | the first checkout address, in order emails already sent: Shopify forwards it to the primary one | `CNAME checkout shops.myshopify.com` (keep it) | Shopify → Settings → Domains (secondary) |
 
 Another domain that should lead to the shop: add it (and its `www`) as domain aliases on Netlify, add its redirect rules to `netlify.toml` and its address to `REDIRECT_DOMAINS` in `.github/workflows/site-health.yml`, then point its DNS at Netlify. Netlify's redirect works on `https://` links too, unlike a registrar's plain forwarding.
 
@@ -145,7 +146,7 @@ Shopify's checkout and emails use the store's primary domain, so making `checkou
 
 Moving the site to a new address, in this order (each step keeps the site working):
 
-1. Connect `checkout.<domain>` in Shopify, make it **Primary**, and check that a checkout from the site opens there.
+1. At the registrar: `CNAME checkout` → `shops.myshopify.com`. Shopify → Settings → Domains → *Connect existing* → `checkout.<domain>` (never *Connect automatically*); once its HTTPS is ready, make it **Primary** and check that a checkout from the site opens there. The old `checkout.` stays connected: Shopify forwards it, so links in order emails already sent keep working.
 2. At the registrar: `A @` → `75.2.60.5`, `CNAME www` → `<site>.netlify.app`. Leave Shopify's `checkout` and verification records alone.
 3. Netlify: add the domain and `www` (as aliases first; HTTPS follows within minutes), then make the new domain the **primary** custom domain and keep the old one as an alias. In `netlify.toml`, the old addresses (and the Netlify name) forward to the new one; list them in `REDIRECT_DOMAINS`.
 4. Shopify → Settings → Domains: **delete** the domain and `www` there (only the connection: the domain stays at the registrar). Shopify then shows "Invalid DNS" until they are gone; never press *Connect automatically*, it would point the domain back at Shopify.
