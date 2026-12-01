@@ -76,6 +76,11 @@ export const metadata: Metadata = {
     title: `${site.shortName} | Official Merch`,
     description: site.description,
   },
+  // Google Merchant Center's ownership check (Google & YouTube) reads this tag on the home page; it
+  // must stay. Two spellings because the code was read from a screenshot (letter O or digit 0).
+  verification: {
+    google: ["HLXyUl96cm-ii8_IjX15fPpWjNcBi2zP81OWLWPeYSo", "HLXyUl96cm-ii8_IjX15fPpWjNcBi2zP810WLWPeYSo"],
+  },
   // Preview deployments set SITE_PREVIEW=1 so they stay out of search engines.
   ...(process.env.SITE_PREVIEW === "1" ? { robots: { index: false, follow: false } } : {}),
 };
