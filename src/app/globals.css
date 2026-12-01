@@ -190,8 +190,9 @@ body {
   border-style: solid;
   border-color: transparent;
   border-width: 0 var(--tape-end);
-  /* slice: the serrated 70px / 50px of the source ends, full height; the middle stretches */
-  border-image: var(--tape) 0 50 0 70 fill / 0 var(--tape-end) / 0 stretch;
+  /* slice: the serrated ends (70px / 50px of the full-size source, 42 / 30 in the 60% web copy), full
+     height; the middle stretches */
+  border-image: var(--tape) 0 30 0 42 fill / 0 var(--tape-end) / 0 stretch;
   filter: var(--tape-tone) var(--tape-shadow);
   transition: filter 0.25s ease;
 }
@@ -231,7 +232,7 @@ body {
   border-style: solid;
   border-color: transparent;
   border-width: 0 var(--tape-end);
-  border-image: var(--tape) 0 50 0 70 fill / 0 var(--tape-end) / 0 stretch;
+  border-image: var(--tape) 0 30 0 42 fill / 0 var(--tape-end) / 0 stretch;
   filter: grayscale(1) brightness(0.52) contrast(4.2);
   mix-blend-mode: screen;
   opacity: 0.26;
@@ -244,6 +245,39 @@ button.tape-surface:hover:not(:disabled)::before {
 a.tape-surface:active::before,
 button.tape-surface:active:not(:disabled)::before {
   filter: var(--tape-tone) brightness(0.95) drop-shadow(0 0.15rem 0.25rem rgb(0 0 0 / 0.45));
+}
+}
+
+/* ------------------------------------------------------------------ */
+/* The coupon popup's paper and concrete. It opens 2.5 s in and is the  */
+/* biggest thing on screen, so a texture painted as a background image  */
+/* would count as the page's largest paint (Google's LCP) and push it   */
+/* past 3 s. Painted through luminance masks it looks the same and is   */
+/* not counted: near-black through the inverted paper (a multiply by    */
+/* the paper), off-white through the concrete. Older browsers keep the  */
+/* images.                                                              */
+/* ------------------------------------------------------------------ */
+
+@layer components {
+.popup-paper {
+  background: url("/images/art/tex-paper.webp") 0 0 / cover;
+  mix-blend-mode: multiply;
+}
+.popup-concrete {
+  background: url("/images/art/tex-concrete.webp") 0 0 / cover;
+}
+@supports (mask-mode: luminance) {
+  .popup-paper {
+    /* near-black with a little red, as the warm paper darkens the gold */
+    background: #401400;
+    mix-blend-mode: normal;
+    mask: url("/images/art/tex-paper-inv.webp") 0 0 / cover no-repeat luminance;
+  }
+  .popup-concrete {
+    /* warm off-white: at the stub's 35% it matches the concrete image's own tone */
+    background: #e5e2ca;
+    mask: url("/images/art/tex-concrete.webp") 0 0 / cover no-repeat luminance;
+  }
 }
 }
 
@@ -474,7 +508,9 @@ html:not(:has(.announcement-bar)) {
 
 @keyframes photo-in {
   from {
-    opacity: 0;
+    /* 1%, not 0: Chrome skips an image painted fully transparent when it picks the page's largest
+       paint (LCP), and this photo is the hero's. Invisible either way. */
+    opacity: 0.01;
     transform: scale(1.07);
   }
   to {

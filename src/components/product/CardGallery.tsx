@@ -121,7 +121,7 @@ export function CardGallery({ title, href, images, hover, priority = false, size
                   src={image.url}
                   alt={image.alt}
                   fill
-                  priority={priority}
+                  preload={priority}
                   sizes={sizes}
                   className={cn(
                     // Whole picture, never cropped or zoomed: the merchant's photo as it is.

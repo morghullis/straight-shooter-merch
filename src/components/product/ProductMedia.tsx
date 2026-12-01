@@ -103,7 +103,7 @@ export function ProductMedia({ title, images: allImages, inPicker, model }: Prod
                 src={slide.image.url}
                 alt={slide.image.alt || title}
                 fill
-                priority={active === 0}
+                preload={active === 0}
                 sizes="(min-width: 1326px) 42.2vw, (min-width: 1024px) 560px, 100vw"
                 className="object-contain"
               />

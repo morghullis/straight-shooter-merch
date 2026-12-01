@@ -21,7 +21,7 @@ export function Art({ name, className, alt = "", sizes = "(min-width: 1326px) 22
       height={asset.height}
       alt={alt}
       sizes={sizes}
-      priority={priority}
+      preload={priority}
       className={className}
       draggable={false}
     />
