@@ -8,6 +8,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { RevealText } from "@/components/motion/RevealText";
 import { Container } from "@/components/ui/Container";
 import { copy } from "@/config/copy";
+import { catalogOrder } from "@/config/site";
 import { getCollection, getCollections, getProducts, type Product } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { isSafeHandle } from "@/lib/format";
@@ -22,7 +23,13 @@ export async function generateMetadata({ params }: PageProps<"/collections/[hand
   if (!isSafeHandle(handle)) return {};
   const collection = await getCollection(handle);
   if (!collection) return {};
-  return { title: collection.title, description: collection.description || undefined };
+  return {
+    title: collection.title,
+    description: collection.description || undefined,
+    // The collection that only sets the order shows the same products as /collections/all.
+    alternates: { canonical: collection.handle === catalogOrder.collection ? "/collections/all" : `/collections/${collection.handle}` },
+    ...(collection.image ? { openGraph: { title: collection.title, images: [{ url: collection.image.url, alt: collection.image.altText }] } } : {}),
+  };
 }
 
 /** `params` is read inside <Suspense> so any collection, even one created after the deploy, gets an instant shell. */
