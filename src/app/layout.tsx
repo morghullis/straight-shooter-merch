@@ -77,9 +77,9 @@ export const metadata: Metadata = {
     title: `${site.shortName} | Official Merch`,
     description: site.description,
   },
-  // Google Merchant Center's ownership check (Google & YouTube) reads this tag on the home page; it
-  // must stay while the site is verified there.
-  verification: { google: "HLXyUl96cm-ii8_IjX15fPpWjNcBi2zP81OWLWPeYSo" },
+  // Google's ownership checks read these tags on the home page; each must stay while the site is
+  // verified there: Merchant Center (Google & YouTube app) and Search Console (the owner's account).
+  verification: { google: ["HLXyUl96cm-ii8_IjX15fPpWjNcBi2zP81OWLWPeYSo", "f1m-8LF21e3ccxgIaV_bjkUS4bEQba1eUq8oD5cSVRs"] },
   twitter: { card: "summary_large_image" },
   // Deploy previews (SITE_PREVIEW=1, set on Netlify's preview contexts only) stay out of search engines;
   // the live site is open to them and to AI assistants (robots.ts, sitemap.ts, /llms.txt).
