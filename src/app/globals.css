@@ -253,8 +253,9 @@ button.tape-surface:active:not(:disabled)::before {
 /* biggest thing on screen, so a texture painted as a background image  */
 /* would count as the page's largest paint (Google's LCP) and push it   */
 /* past 3 s. Painted through luminance masks it looks the same and is   */
-/* not counted: black through the inverted paper (a multiply by the     */
-/* paper), off-white through the concrete. Older browsers keep the images.  */
+/* not counted: near-black through the inverted paper (a multiply by    */
+/* the paper), off-white through the concrete. Older browsers keep the  */
+/* images.                                                              */
 /* ------------------------------------------------------------------ */
 
 @layer components {
