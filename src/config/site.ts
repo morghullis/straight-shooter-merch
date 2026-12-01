@@ -5,10 +5,10 @@
  */
 
 export const site = {
-  name: "Stephen A's Straight Shooter Merch",
-  shortName: "Straight Shooter Merch",
+  name: "The Stephen A. Smith Shop",
+  shortName: "Stephen A. Smith Shop",
   description:
-    "Straight talk. Real fans. Official merch. Hoodies, hats, tees and more from Straight Shooter, The Stephen A. Smith Show, POTUS and The Culture Table.",
+    "Straight talk. Real fans. Official merch. Hoodies, hats, tees and more from The Stephen A. Smith Show, POTUS and The Culture Table.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   currency: "USD",
 } as const;
@@ -56,8 +56,8 @@ export const hero = {
     "Culture",
     "Real Talk",
     "No Filter",
-    "Straight",
-    "Shooter",
+    "Stephen A.",
+    "Smith",
   ],
 } as const;
 
