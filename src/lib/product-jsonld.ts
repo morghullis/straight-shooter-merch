@@ -49,15 +49,18 @@ export function productJsonLd(product: Product, url: string, brand: string) {
     variesBy: [...new Set(varies)].map((p) => `https://schema.org/${p}`),
     hasVariant: product.variants.map((v) => {
       const link = `${url}?variant=${numericId(v.id)}`;
-      const properties = Object.fromEntries(
-        v.selectedOptions.flatMap((o) => {
-          const property = propertyFor(o.name);
-          if (!property) return [];
-          return [[property, property === "suggestedGender" ? o.value.toLowerCase() : o.value]];
-        }),
-      );
+      const properties: Record<string, unknown> = {};
+      for (const o of v.selectedOptions) {
+        const property = propertyFor(o.name);
+        // Gender lives in the audience (schema.org has no suggestedGender on Product itself).
+        if (property === "suggestedGender") properties.audience = { "@type": "PeopleAudience", suggestedGender: o.value.toLowerCase() };
+        else if (property) properties[property] = o.value;
+      }
       return {
         "@type": "Product",
+        "@id": `${link}#variant`,
+        // Shopify's variant id: unique and stable, so each variant is its own item.
+        sku: numericId(v.id),
         name: `${product.title} - ${v.title}`,
         url: link,
         image: v.image?.url ?? product.featuredImage.url,

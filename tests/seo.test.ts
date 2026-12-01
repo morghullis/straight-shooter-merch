@@ -31,14 +31,17 @@ test("a product with sizes is a ProductGroup with one Offer per variant (never A
   const group = productJsonLd({ ...base, options, variants: [variant(1, "S", "34.99"), variant(2, "2XL", "38.99", false)] } as never, "https://shop.test/products/tee", "Shop") as Record<string, unknown>;
   assert.equal(group["@type"], "ProductGroup");
   assert.deepEqual(group.variesBy, ["https://schema.org/size"]);
-  const variants = group.hasVariant as { offers: { "@type": string; price: number; availability: string; url: string }; size: string; suggestedGender: string }[];
+  const variants = group.hasVariant as { "@id": string; sku: string; offers: { "@type": string; price: number; availability: string; url: string }; size: string; audience?: { suggestedGender: string } }[];
   assert.equal(variants.length, 2);
   assert.ok(variants.every((v) => v.offers["@type"] === "Offer"));
   assert.deepEqual(variants.map((v) => [v.size, v.offers.price, v.offers.availability.split("/").pop(), v.offers.url]), [
     ["S", 34.99, "InStock", "https://shop.test/products/tee?variant=1"],
     ["2XL", 38.99, "OutOfStock", "https://shop.test/products/tee?variant=2"],
   ]);
-  assert.equal(variants[0].suggestedGender, "unisex");
+  assert.equal(variants[0].audience?.suggestedGender, "unisex");
+  assert.deepEqual(variants.map((v) => v.sku), ["1", "2"]);
+  assert.equal(new Set(variants.map((v) => v["@id"])).size, 2, "each variant has its own @id");
+  assert.ok(variants.every((v) => !("suggestedGender" in v)), "gender is only inside audience");
   assert.doesNotMatch(JSON.stringify(group), /AggregateOffer/);
 
   const single = productJsonLd({ ...base, options: [{ id: "t", name: "Title", values: ["Default Title"] }], variants: [variant(3, "One", "29.99")] } as never, "https://shop.test/products/hat", "Shop") as Record<string, unknown>;
