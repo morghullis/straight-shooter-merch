@@ -24,7 +24,7 @@ export function Logo({ priority = false, sizes = "(min-width: 1326px) 7.6vw, 100
         alt=""
         width={width}
         height={height}
-        priority={priority}
+        preload={priority}
         sizes={sizes}
         className="block h-auto w-full"
       />

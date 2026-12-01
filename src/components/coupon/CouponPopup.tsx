@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, useTransition, type FormEvent } fro
 
 import { claimCoupon } from "@/app/coupon-actions";
 import { useMotionEnabled } from "@/components/motion/motion-preference";
-import { Art, textureStyle } from "@/components/ui/Art";
+import { Art } from "@/components/ui/Art";
 import { Button } from "@/components/ui/Button";
 import { CloseIcon } from "@/components/ui/Icons";
 import { Tape } from "@/components/ui/Tape";
@@ -128,7 +128,7 @@ export function CouponPopup({ popup, onClose, onDone, answered = false }: { popu
         transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         className="relative max-h-[94svh] w-full overflow-x-hidden overflow-y-auto overscroll-contain bg-gold text-[#14110a] shadow-[0_2rem_4rem_-1rem_rgba(0,0,0,0.9)] sm:max-w-[46rem]"
       >
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-45 mix-blend-multiply" style={textureStyle("paper")} />
+        <div aria-hidden="true" className="popup-paper pointer-events-none absolute inset-0 opacity-45" />
 
         <div className="relative grid sm:grid-cols-[minmax(0,0.82fr)_minmax(0,1fr)]">
           {/* The stub: the offer, on black, torn off along a perforation. */}
@@ -140,7 +140,7 @@ export function CouponPopup({ popup, onClose, onDone, answered = false }: { popu
               </>
             ) : (
               <>
-                <div aria-hidden="true" className="absolute inset-0 opacity-35" style={textureStyle("concrete")} />
+                <div aria-hidden="true" className="popup-concrete absolute inset-0 opacity-35" />
                 <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_70%_at_30%_45%,rgba(240,171,39,0.28),transparent_70%)]" />
                 {/* The offer again, huge and behind everything, like the hero's show words. */}
                 <p aria-hidden="true" className="absolute -bottom-6 -left-2 hidden font-display text-[13rem] leading-none font-extrabold tracking-[-0.04em] text-white/[0.05] uppercase sm:block">

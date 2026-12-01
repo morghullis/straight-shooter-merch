@@ -41,7 +41,8 @@ export function Hero() {
                   src="/images/hero/hero-photo.webp"
                   alt=""
                   fill
-                  priority
+                  preload
+                  fetchPriority="high"
                   sizes="(min-width: 1326px) 47.4vw, (min-width: 1024px) 628px, 100vw"
                   className="object-cover object-[57%_28%] sm:object-[64%_28%] lg:object-center"
                 />

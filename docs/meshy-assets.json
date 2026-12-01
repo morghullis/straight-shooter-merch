@@ -241,7 +241,7 @@
     "graphics": [
       {
         "name": "Gold tape band (section titles, showroom)",
-        "file": "public/images/art/tape-gold.webp",
+        "file": "assets-src/art/tape-gold.webp",
         "picked": "gpt-image-2",
         "taskIds": {
           "gpt-image-2": "01a15aa4-41ab-725e-9924-07b1521ac7d8",

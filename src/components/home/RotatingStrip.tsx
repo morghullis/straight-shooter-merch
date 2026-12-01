@@ -80,7 +80,7 @@ function TileArt({ tile, priority }: { tile: StripTile; priority?: boolean }) {
           <Image src={tile.secondaryImage.url} alt="" fill sizes={SIZES.second} className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         </div>
         <div className="absolute top-[-0.75rem] left-[max(-3.375rem,-18.75cqw)] h-[9.375rem] w-[min(12.5rem,69.4cqw)] [mask-image:linear-gradient(90deg,#000_66%,transparent)]">
-          <Image src={tile.image.url} alt={tile.image.alt} fill priority={priority} sizes={SIZES.main} className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+          <Image src={tile.image.url} alt={tile.image.alt} fill preload={priority} sizes={SIZES.main} className="object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         </div>
       </>
     );
@@ -92,7 +92,7 @@ function TileArt({ tile, priority }: { tile: StripTile; priority?: boolean }) {
         src={tile.image.url}
         alt={tile.image.alt}
         fill
-        priority={priority}
+        preload={priority}
         sizes={SIZES.single}
         // Product photos show whole: contained in the column, never cropped or zoomed.
         className="object-contain"

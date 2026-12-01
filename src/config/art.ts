@@ -14,7 +14,9 @@ export const art = {
   // made for a dark background (source: assets-src/brand/2026-11-silhouette/logo-v2-original.webp,
   // transparent already; cropped to the artwork).
   logo: { src: "/images/brand/logo-stephen-a.webp", width: 1824, height: 1068 },
-  tape: { src: "/images/art/tape-gold.webp", width: 1505, height: 262 },
+  // The tape at 60% of its source (assets-src/art/tape-gold.webp), made by tools/art/web-sizes.py. It is a
+  // CSS border-image, so next/image never resizes it; its slices in globals.css follow this size.
+  tape: { src: "/images/art/tape-gold-sm.webp", width: 903, height: 157 },
   stampOnAir: { src: "/images/art/stamp-on-air.webp", width: 700, height: 424 },
   stampBlasphemous: { src: "/images/art/stamp-blasphemous.webp", width: 700, height: 312 },
   stickerOfficial: { src: "/images/art/sticker-official.webp", width: 600, height: 604 },
