@@ -18,6 +18,7 @@ import { MotionAttribute } from "@/components/motion/motion-preference";
 import { ScrollProgress } from "@/components/motion/ScrollProgress";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { site } from "@/config/site";
+import { isPreviewDeploy } from "@/lib/seo";
 
 import "./globals.css";
 
@@ -79,8 +80,10 @@ export const metadata: Metadata = {
   // Google Merchant Center's ownership check (Google & YouTube) reads this tag on the home page; it
   // must stay while the site is verified there.
   verification: { google: "HLXyUl96cm-ii8_IjX15fPpWjNcBi2zP81OWLWPeYSo" },
-  // Preview deployments set SITE_PREVIEW=1 so they stay out of search engines.
-  ...(process.env.SITE_PREVIEW === "1" ? { robots: { index: false, follow: false } } : {}),
+  twitter: { card: "summary_large_image" },
+  // Deploy previews (SITE_PREVIEW=1, set on Netlify's preview contexts only) stay out of search engines;
+  // the live site is open to them and to AI assistants (robots.ts, sitemap.ts, /llms.txt).
+  ...(isPreviewDeploy ? { robots: { index: false, follow: false } } : {}),
 };
 
 export const viewport: Viewport = {

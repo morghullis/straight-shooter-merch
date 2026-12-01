@@ -59,12 +59,9 @@
   status = 301
   force = true
 
-# This deployment is a preview for showing the design: keep it out of search engines.
-# Remove this block when the site goes live on its real domain.
-[[headers]]
-  for = "/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
+# Search engines and AI assistants may index the live site (robots.ts, sitemap.ts, /llms.txt). Deploy
+# previews stay out through SITE_PREVIEW=1, set on Netlify's deploy-preview and branch-deploy contexts
+# only: it adds a noindex tag to every page (Netlify adds its own noindex header there too).
 
 # The site's own art and 3D models (public/images, public/models): browsers keep them a week and may
 # use a copy up to a month old while they fetch the new one, so a returning visitor does not ask for

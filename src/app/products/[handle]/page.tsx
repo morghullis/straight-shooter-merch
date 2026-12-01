@@ -20,6 +20,8 @@ import { getProduct, getProducts, getRelatedProducts, getSizeGuide } from "@/lib
 import { pickerPhotos } from "@/lib/catalog/options";
 import { isWomens } from "@/lib/catalog/order";
 import { isSafeHandle } from "@/lib/format";
+import { productJsonLd } from "@/lib/product-jsonld";
+import { absoluteUrl } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -35,6 +37,7 @@ export async function generateMetadata({ params }: PageProps<"/products/[handle]
   return {
     title: product.title,
     description: product.description.slice(0, 160),
+    alternates: { canonical: `/products/${product.handle}` },
     openGraph: {
       title: product.title,
       description: product.description.slice(0, 160),
@@ -86,19 +89,22 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[handle]">, 
 
   const [related, sizeGuide] = await Promise.all([getRelatedProducts(product, 4), getSizeGuide(product)]);
 
+  // The product for search engines and AI assistants (each size/colour with its price and stock),
+  // and where it sits in the shop.
+  const url = absoluteUrl(`/products/${product.handle}`);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.title,
-    description: product.description,
-    image: product.images.map((i) => i.url),
-    brand: { "@type": "Brand", name: site.shortName },
-    offers: {
-      "@type": "Offer",
-      priceCurrency: product.price.currencyCode,
-      price: product.price.amount,
-      availability: product.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-    },
+    "@graph": [
+      productJsonLd(product, url, site.shortName),
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: copy.product.home, item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: copy.product.shopAll, item: absoluteUrl("/collections/all") },
+          { "@type": "ListItem", position: 3, name: product.title, item: url },
+        ],
+      },
+    ],
   };
 
   return (
