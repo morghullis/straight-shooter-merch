@@ -20,6 +20,7 @@ import { getProduct, getProducts, getRelatedProducts, getSizeGuide } from "@/lib
 import { pickerPhotos } from "@/lib/catalog/options";
 import { isWomens } from "@/lib/catalog/order";
 import { isSafeHandle } from "@/lib/format";
+import { productJsonLd } from "@/lib/product-jsonld";
 import { absoluteUrl } from "@/lib/seo";
 
 export async function generateStaticParams() {
@@ -88,30 +89,13 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[handle]">, 
 
   const [related, sizeGuide] = await Promise.all([getRelatedProducts(product, 4), getSizeGuide(product)]);
 
-  // The product for search engines and AI assistants: its offer (one price, or the range across
-  // sizes), and where it sits in the shop.
+  // The product for search engines and AI assistants (each size/colour with its price and stock),
+  // and where it sits in the shop.
   const url = absoluteUrl(`/products/${product.handle}`);
-  const amounts = product.variants.map((v) => Number(v.price.amount)).filter((n) => Number.isFinite(n));
-  const low = amounts.length ? Math.min(...amounts) : Number(product.price.amount);
-  const high = amounts.length ? Math.max(...amounts) : low;
-  const availability = product.availableForSale ? "https://schema.org/InStock" : "https://schema.org/OutOfStock";
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      {
-        "@type": "Product",
-        "@id": `${url}#product`,
-        name: product.title,
-        description: product.description,
-        url,
-        image: product.images.map((i) => i.url),
-        category: product.productType || undefined,
-        brand: { "@type": "Brand", name: site.shortName },
-        offers:
-          low === high
-            ? { "@type": "Offer", url, priceCurrency: product.price.currencyCode, price: low, availability, itemCondition: "https://schema.org/NewCondition" }
-            : { "@type": "AggregateOffer", url, priceCurrency: product.price.currencyCode, lowPrice: low, highPrice: high, offerCount: product.variants.length, availability },
-      },
+      productJsonLd(product, url, site.shortName),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
