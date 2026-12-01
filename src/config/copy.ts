@@ -335,7 +335,7 @@ export const copy = {
   faq: {
     title: "FAQ",
     kicker: "Straight answers",
-    description: "Answers about orders, shipping, returns and lost packages at the Straight Shooter Shop.",
+    description: "Answers about orders, shipping, returns and lost packages at the Stephen A. Smith Shop.",
   },
 
   policies: {
@@ -346,7 +346,7 @@ export const copy = {
 
   contact: {
     title: "Contact",
-    description: "Questions about an order, sizes or a return? Write to the Straight Shooter Shop team.",
+    description: "Questions about an order, sizes or a return? Write to the Stephen A. Smith Shop team.",
     kicker: "Customer service",
     heading: ["Talk", "to us."],
     lead: "An order, a size, a return or anything else: write to us and a real person answers by email.",

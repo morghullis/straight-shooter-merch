@@ -11,7 +11,7 @@ interface LogoProps {
 }
 
 /**
- * The Straight Shooter Shop logo (pink silhouette, "The Stephen A. Smith" in white, "Straight
+ * The shop's logo (pink silhouette, "The Stephen A. Smith" in white, "Straight
  * Shooter Shop" in orange) on a transparent background, made for the black header and footer. The
  * width comes from `--logo-w`, so every placement sets one variable instead of juggling sizes.
  */
