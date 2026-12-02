@@ -77,6 +77,7 @@ test("the free-shipping message says Shopify's minimum today, and hides when the
   assert.equal(withFreeShipping(typed, null), null, "no free-shipping discount: the message hides");
   assert.equal(withFreeShipping(typed, undefined), typed, "Shopify not reachable: the message stays as typed");
   assert.equal(withFreeShipping("Free shipping over {free_shipping}", usd("75")), "Free shipping over $75");
+  assert.equal(withFreeShipping(typed, usd("0")), "Free shipping on every order", "no minimum in Shopify");
   assert.equal(withFreeShipping("10% off all HBCU", null), "10% off all HBCU", "other messages are untouched");
   assert.equal(withFreeShipping("Free shipping on all orders", usd("80")), null, "no amount while Shopify has a minimum: it would promise too much");
   assert.equal(withFreeShipping("$10 off today. Free shipping over $99", usd("80")), "$10 off today. Free shipping over $80", "only the amount after the words changes");

@@ -44,7 +44,7 @@ export function withFreeShipping(text: string, freeShipping: FreeShipping): stri
   if (!placeholder && !FREE_SHIPPING_WORDS.test(text)) return text;
   if (freeShipping === undefined) return placeholder ? null : text;
   if (freeShipping === null) return null;
-  if (!(Number(freeShipping.amount) > 0)) return placeholder ? null : text;
+  if (!(Number(freeShipping.amount) > 0)) return copy.announcements.freeShippingEveryOrder;
   const amount = formatMoney(freeShipping.amount, freeShipping.currencyCode).replace(/\.00$/, "");
   if (placeholder) return text.replaceAll(FREE_SHIPPING, amount);
   // A free-shipping message with no amount would promise it on every order: it hides instead.

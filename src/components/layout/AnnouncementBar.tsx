@@ -12,16 +12,23 @@ const SECONDS_PER_ITEM = 6;
 /** The words that flash white and black, wherever a message says them. */
 const FLASH = /(free shipping)/i;
 
-/** A message, its "free shipping" flashing between white and black (still when motion is off). */
+/**
+ * A message, its "free shipping" flashing between white and black (still when motion is off). One span
+ * around it all: the link is a flex box, and loose pieces would each be an item that loses its spaces.
+ */
 function MessageText({ text }: { text: string }) {
-  return text.split(FLASH).map((part, i) =>
-    i % 2 ? (
-      <span key={i} className="announce-flash">
-        {part}
-      </span>
-    ) : (
-      part
-    ),
+  return (
+    <span>
+      {text.split(FLASH).map((part, i) =>
+        i % 2 ? (
+          <span key={i} className="announce-flash">
+            {part}
+          </span>
+        ) : (
+          part
+        ),
+      )}
+    </span>
   );
 }
 
