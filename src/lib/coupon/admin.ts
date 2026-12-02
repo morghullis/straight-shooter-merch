@@ -257,3 +257,67 @@ export async function saveLead(lead: { name: string; email: string }, known: Kno
   const { tagsAdd } = await admin<{ tagsAdd: { userErrors: { message: string }[] } }>(TAG_CUSTOMER, { id, tags });
   check(tagsAdd.userErrors, "tags");
 }
+
+const FREE_SHIPPING_QUERY = /* GraphQL */ `
+  query FreeShipping {
+    discountNodes(first: 100, query: "status:active AND method:automatic") {
+      nodes {
+        discount {
+          __typename
+          ... on DiscountAutomaticFreeShipping {
+            status
+            minimumRequirement {
+              __typename
+              ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount currencyCode } }
+              ... on DiscountMinimumQuantity { greaterThanOrEqualToQuantity }
+            }
+            destinationSelection {
+              __typename
+              ... on DiscountCountries { countries includeRestOfWorld }
+            }
+            context { __typename }
+          }
+        }
+      }
+    }
+  }
+`;
+
+type FreeShippingNode = {
+  discount: {
+    __typename: string;
+    status?: string;
+    minimumRequirement?: { __typename: string; greaterThanOrEqualToSubtotal?: { amount: string; currencyCode: string } } | null;
+    destinationSelection?: { __typename: string; countries?: string[]; includeRestOfWorld?: boolean } | null;
+    context?: { __typename: string } | null;
+  };
+};
+
+/**
+ * The order total from which shipping is free today (the store's active automatic free-shipping discount
+ * for the United States, the lowest when there are several); null when there is none. `{ amount: "0" }`
+ * when shipping is free on every order. Only offers the bar can state are counted: one that needs a number
+ * of items, ships to destinations this code does not know, or is only for some customers is left out.
+ */
+export async function fetchFreeShippingMinimum(): Promise<{ amount: string; currencyCode: string } | null> {
+  const data = await admin<{ discountNodes: { nodes: FreeShippingNode[] } }>(FREE_SHIPPING_QUERY, {});
+  const offers = data.discountNodes.nodes
+    .map((n) => n.discount)
+    .filter((d) => d.__typename === "DiscountAutomaticFreeShipping" && d.status === "ACTIVE")
+    // For every buyer (or a market), not one kept for some customers or a segment.
+    .filter((d) => !d.context || d.context.__typename === "DiscountBuyerSelectionAll" || d.context.__typename === "DiscountMarkets")
+    .filter((d) => {
+      const to = d.destinationSelection;
+      if (!to || to.__typename === "DiscountCountryAll") return true;
+      if (to.__typename === "DiscountCountries") return Boolean(to.includeRestOfWorld) || (to.countries ?? []).includes("US");
+      return false;
+    })
+    .flatMap((d) => {
+      const rule = d.minimumRequirement;
+      if (!rule) return [{ amount: "0", currencyCode: "USD" }];
+      if (rule.__typename === "DiscountMinimumSubtotal" && rule.greaterThanOrEqualToSubtotal) return [rule.greaterThanOrEqualToSubtotal];
+      return [];
+    });
+  if (!offers.length) return null;
+  return offers.reduce((low, o) => (Number(o.amount) < Number(low.amount) ? o : low));
+}

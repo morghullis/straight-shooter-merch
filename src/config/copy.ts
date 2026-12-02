@@ -43,6 +43,8 @@ export const copy = {
     /** Made from Shopify's discounts when a collection has no message of its own. */
     collection: (discount: string, name: string) => `${discount} all ${name}`,
     everything: (discount: string) => `${discount} everything`,
+    /** The free-shipping message when Shopify's free shipping has no minimum. */
+    freeShippingEveryOrder: "Free shipping on every order",
   },
 
   hero: {

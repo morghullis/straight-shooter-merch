@@ -407,6 +407,18 @@ button.tape-surface:active:not(:disabled)::before {
 .announcement-bar:focus-within .announcement-track {
   animation-play-state: paused;
 }
+/* "Free shipping" in the strip flashes white and black; with motion off it stays in the strip's ink. */
+.announce-flash {
+  animation: announce-flash 1.6s steps(1, end) infinite;
+}
+@keyframes announce-flash {
+  0% {
+    color: #fff;
+  }
+  50% {
+    color: #14110a;
+  }
+}
 /* The full-screen menu starts below the strip too. */
 html:not(:has(.announcement-bar)) {
   --announcement-h: 0rem;
