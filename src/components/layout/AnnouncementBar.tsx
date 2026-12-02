@@ -9,6 +9,21 @@ import { getAnnouncements } from "@/lib/catalog";
 const MIN_ITEMS = 12;
 /** Seconds each message takes to cross its own place, so the pace is the same with two messages or ten. */
 const SECONDS_PER_ITEM = 6;
+/** The words that flash white and black, wherever a message says them. */
+const FLASH = /(free shipping)/i;
+
+/** A message, its "free shipping" flashing between white and black (still when motion is off). */
+function MessageText({ text }: { text: string }) {
+  return text.split(FLASH).map((part, i) =>
+    i % 2 ? (
+      <span key={i} className="announce-flash">
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
 
 /**
  * The strip above the navigation: the store's messages (see `getAnnouncements`) on gold stock, moving in
@@ -37,7 +52,7 @@ export async function AnnouncementBar() {
                       tabIndex={first ? undefined : -1}
                       className="flex h-(--announcement-h) items-center px-6 font-nav text-[0.75rem] font-semibold tracking-[0.12em] whitespace-nowrap uppercase underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none sm:px-9 sm:text-[0.8125rem]"
                     >
-                      {message.text}
+                      <MessageText text={message.text} />
                     </Link>
                     <StarIcon size={9} className="flex-none opacity-70" />
                   </li>

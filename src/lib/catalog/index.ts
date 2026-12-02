@@ -2,9 +2,10 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { catalogOrder, home } from "@/config/site";
 import { isSafeHandle, normalizeQuery } from "@/lib/format";
+import { fetchFreeShippingMinimum, isCouponConfigured } from "@/lib/coupon/admin";
 import { getPopularity } from "@/lib/popularity";
 
-import { announcementsOf, listSale, type Announcement, type Sale } from "./announcements";
+import { announcementsOf, listSale, type Announcement, type FreeShipping, type Sale } from "./announcements";
 import { withDiscounts, type Discounts } from "./discounts";
 import { allCollection, mockCollections, mockProducts } from "./mock";
 import { searchText } from "./filter";
@@ -239,6 +240,21 @@ export async function getActiveDiscounts(): Promise<{ title: string; image: stri
   return [...found].map(([title, { image, products }]) => ({ title, image, products: [...products] }));
 }
 
+/**
+ * From how much shipping is free today (Shopify admin > Discounts, the automatic free-shipping discount),
+ * read with the coupon app (the only one allowed to read discounts). undefined when it cannot be read:
+ * the bar then says what was typed in Shopify.
+ */
+async function getFreeShipping(): Promise<FreeShipping> {
+  if (!isCouponConfigured) return undefined;
+  try {
+    return await fetchFreeShippingMinimum();
+  } catch (error) {
+    console.warn(`[announcements] free shipping minimum not read: ${error instanceof Error ? error.message : error}`);
+    return undefined;
+  }
+}
+
 /** The messages of the bar above the navigation, from Shopify (see announcements.ts). */
 export async function getAnnouncements(): Promise<Announcement[]> {
   "use cache";
@@ -246,8 +262,11 @@ export async function getAnnouncements(): Promise<Announcement[]> {
   cacheTag("collections", "products", "discounts");
 
   const collections = (await getCollections()).filter((c) => c.handle !== "all");
-  const list = await Promise.all(collections.map(async (collection) => ({ collection, products: await getProductsIn(collection.handle) })));
-  return announcementsOf(list, catalogOrder.collection);
+  const [list, freeShipping] = await Promise.all([
+    Promise.all(collections.map(async (collection) => ({ collection, products: await getProductsIn(collection.handle) }))),
+    getFreeShipping(),
+  ]);
+  return announcementsOf(list, catalogOrder.collection, freeShipping);
 }
 
 /** The collections with a slide in the home hero, in their order, with the discount they have now. */

@@ -257,3 +257,53 @@ export async function saveLead(lead: { name: string; email: string }, known: Kno
   const { tagsAdd } = await admin<{ tagsAdd: { userErrors: { message: string }[] } }>(TAG_CUSTOMER, { id, tags });
   check(tagsAdd.userErrors, "tags");
 }
+
+const FREE_SHIPPING_QUERY = /* GraphQL */ `
+  query FreeShipping {
+    discountNodes(first: 50, query: "status:active") {
+      nodes {
+        discount {
+          __typename
+          ... on DiscountAutomaticFreeShipping {
+            status
+            minimumRequirement {
+              ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount currencyCode } }
+            }
+            destinationSelection {
+              __typename
+              ... on DiscountCountries { countries includeRestOfWorld }
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+type FreeShippingNode = {
+  discount: {
+    __typename: string;
+    status?: string;
+    minimumRequirement?: { greaterThanOrEqualToSubtotal?: { amount: string; currencyCode: string } } | null;
+    destinationSelection?: { __typename: string; countries?: string[]; includeRestOfWorld?: boolean } | null;
+  };
+};
+
+/**
+ * The order total from which shipping is free today (the store's active automatic free-shipping discount
+ * for the United States, the lowest when there are several); null when there is none. `{ amount: "0" }`
+ * when shipping is free on every order.
+ */
+export async function fetchFreeShippingMinimum(): Promise<{ amount: string; currencyCode: string } | null> {
+  const data = await admin<{ discountNodes: { nodes: FreeShippingNode[] } }>(FREE_SHIPPING_QUERY, {});
+  const offers = data.discountNodes.nodes
+    .map((n) => n.discount)
+    .filter((d) => d.__typename === "DiscountAutomaticFreeShipping" && d.status === "ACTIVE")
+    .filter((d) => {
+      const to = d.destinationSelection;
+      return !to || to.__typename !== "DiscountCountries" || to.includeRestOfWorld || (to.countries ?? []).includes("US");
+    })
+    .map((d) => d.minimumRequirement?.greaterThanOrEqualToSubtotal ?? { amount: "0", currencyCode: "USD" });
+  if (!offers.length) return null;
+  return offers.reduce((low, o) => (Number(o.amount) < Number(low.amount) ? o : low));
+}
