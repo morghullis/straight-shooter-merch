@@ -28,8 +28,8 @@ const DISCOUNT = "{discount}";
 /** Where a message says from how much shipping is free (an amount typed in its place is updated too). */
 const FREE_SHIPPING = "{free_shipping}";
 const FREE_SHIPPING_WORDS = /free shipping/i;
-/** The amount that follows the words "free shipping" ("…on orders of $99 or more"). */
-const AMOUNT_AFTER = /(free shipping\b[^$]*?)\$\s?\d[\d,]*(?:\.\d{1,2})?/i;
+/** The amount that follows the words "free shipping" in the same sentence, close by ("…on orders of $99 or more"). */
+const AMOUNT_AFTER = /(free shipping\b[^.!?\n$]{0,40}?)\$\s?\d[\d,]*(?:\.\d{1,2})?/i;
 
 /**
  * Shopify's free shipping today, for the bar: the lowest order total of the store's active automatic
