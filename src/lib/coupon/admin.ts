@@ -267,7 +267,9 @@ const FREE_SHIPPING_QUERY = /* GraphQL */ `
           ... on DiscountAutomaticFreeShipping {
             status
             minimumRequirement {
+              __typename
               ... on DiscountMinimumSubtotal { greaterThanOrEqualToSubtotal { amount currencyCode } }
+              ... on DiscountMinimumQuantity { greaterThanOrEqualToQuantity }
             }
             destinationSelection {
               __typename
@@ -284,7 +286,7 @@ type FreeShippingNode = {
   discount: {
     __typename: string;
     status?: string;
-    minimumRequirement?: { greaterThanOrEqualToSubtotal?: { amount: string; currencyCode: string } } | null;
+    minimumRequirement?: { __typename: string; greaterThanOrEqualToSubtotal?: { amount: string; currencyCode: string } } | null;
     destinationSelection?: { __typename: string; countries?: string[]; includeRestOfWorld?: boolean } | null;
   };
 };
@@ -292,7 +294,8 @@ type FreeShippingNode = {
 /**
  * The order total from which shipping is free today (the store's active automatic free-shipping discount
  * for the United States, the lowest when there are several); null when there is none. `{ amount: "0" }`
- * when shipping is free on every order.
+ * when shipping is free on every order. Only offers the bar can state are counted: one that needs a number
+ * of items, or ships to destinations this code does not know, is left out (never shown as an amount).
  */
 export async function fetchFreeShippingMinimum(): Promise<{ amount: string; currencyCode: string } | null> {
   const data = await admin<{ discountNodes: { nodes: FreeShippingNode[] } }>(FREE_SHIPPING_QUERY, {});
@@ -301,9 +304,16 @@ export async function fetchFreeShippingMinimum(): Promise<{ amount: string; curr
     .filter((d) => d.__typename === "DiscountAutomaticFreeShipping" && d.status === "ACTIVE")
     .filter((d) => {
       const to = d.destinationSelection;
-      return !to || to.__typename !== "DiscountCountries" || to.includeRestOfWorld || (to.countries ?? []).includes("US");
+      if (!to || to.__typename === "DiscountCountryAll") return true;
+      if (to.__typename === "DiscountCountries") return Boolean(to.includeRestOfWorld) || (to.countries ?? []).includes("US");
+      return false;
     })
-    .map((d) => d.minimumRequirement?.greaterThanOrEqualToSubtotal ?? { amount: "0", currencyCode: "USD" });
+    .flatMap((d) => {
+      const rule = d.minimumRequirement;
+      if (!rule) return [{ amount: "0", currencyCode: "USD" }];
+      if (rule.__typename === "DiscountMinimumSubtotal" && rule.greaterThanOrEqualToSubtotal) return [rule.greaterThanOrEqualToSubtotal];
+      return [];
+    });
   if (!offers.length) return null;
   return offers.reduce((low, o) => (Number(o.amount) < Number(low.amount) ? o : low));
 }

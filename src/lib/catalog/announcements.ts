@@ -28,7 +28,8 @@ const DISCOUNT = "{discount}";
 /** Where a message says from how much shipping is free (an amount typed in its place is updated too). */
 const FREE_SHIPPING = "{free_shipping}";
 const FREE_SHIPPING_WORDS = /free shipping/i;
-const AMOUNT = /\$\s?\d[\d,]*(?:\.\d{1,2})?/;
+/** The amount that follows the words "free shipping" ("…on orders of $99 or more"). */
+const AMOUNT_AFTER = /(free shipping\b[^$]*?)\$\s?\d[\d,]*(?:\.\d{1,2})?/i;
 
 /**
  * Shopify's free shipping today, for the bar: the lowest order total of the store's active automatic
@@ -46,7 +47,8 @@ export function withFreeShipping(text: string, freeShipping: FreeShipping): stri
   if (!(Number(freeShipping.amount) > 0)) return placeholder ? null : text;
   const amount = formatMoney(freeShipping.amount, freeShipping.currencyCode).replace(/\.00$/, "");
   if (placeholder) return text.replaceAll(FREE_SHIPPING, amount);
-  return AMOUNT.test(text) ? text.replace(AMOUNT, amount) : text;
+  // A free-shipping message with no amount would promise it on every order: it hides instead.
+  return AMOUNT_AFTER.test(text) ? text.replace(AMOUNT_AFTER, (_, lead: string) => `${lead}${amount}`) : null;
 }
 
 type ForSale = Pick<Product, "availableForSale" | "variants">;
