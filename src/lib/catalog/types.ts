@@ -1,3 +1,5 @@
+import type { Rating } from "./reviews";
+
 export interface Money {
   amount: string;
   currencyCode: string;
@@ -117,6 +119,8 @@ export interface Product {
   /** Handles of the collections this product belongs to. */
   collections: string[];
   tags: string[];
+  /** Average stars and number of reviews (Judge.me, through Shopify's rating fields); null with none. */
+  rating?: Rating | null;
 }
 
 export type TileTheme = "cream" | "dark" | "sand";

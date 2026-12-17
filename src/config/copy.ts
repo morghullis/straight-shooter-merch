@@ -311,6 +311,25 @@ export const copy = {
     label: "Catchphrases",
   },
 
+  reviews: {
+    title: "The Fans Have Spoken",
+    lead: "Real reviews from real buyers, collected after every order.",
+    /** Screen-reader text for a row of stars. */
+    rated: (value: string) => `Rated ${value} out of 5`,
+    count: (n: number) => `${n} ${n === 1 ? "review" : "reviews"}`,
+    verifiedCount: (n: number) => `${n} verified ${n === 1 ? "review" : "reviews"}`,
+    verified: "Verified buyer",
+    storeReview: "Store review",
+    reviewOf: (title: string) => `Review of ${title}`,
+    listLabel: "Customer reviews",
+    source: "Verified by Judge.me",
+    productTitle: "What Fans Say",
+    showing: (shown: number, total: number) => `The latest ${shown} of ${total} reviews`,
+    breakdownLabel: "Reviews by number of stars",
+    starsRow: (stars: number, n: number) => `${stars} ${stars === 1 ? "star" : "stars"}: ${n} ${n === 1 ? "review" : "reviews"}`,
+    jump: (value: string, n: number) => `Rated ${value} out of 5 from ${n} ${n === 1 ? "review" : "reviews"}. Read the reviews`,
+  },
+
   rundown: {
     kicker: "For the fans",
     title: ["Pick your", "lane."],

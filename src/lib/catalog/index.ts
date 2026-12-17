@@ -20,19 +20,23 @@ import {
   fetchPolicies,
   fetchProduct,
   fetchProductHandles,
+  fetchProductReviews,
   fetchProducts,
   fetchSellableVariants,
   fetchSizeGuides,
+  fetchStoreReviews,
   isShopifyConfigured,
 } from "./shopify";
 import { cleanDescriptionHtml } from "./description";
 import { groupFaqs, type FaqSection } from "./faq";
 import type { ShopPolicy } from "./shopify";
+import type { ProductReviews, ReviewSummary } from "./reviews";
 import type { Collection, Product, SizeGuide } from "./types";
 
 export type { Collection, Product, ProductColor, ProductDetails, SizeGuide } from "./types";
 export type { ShopPolicy } from "./shopify";
 export type { FaqSection } from "./faq";
+export type { ProductReviews, Rating, Review, ReviewSummary } from "./reviews";
 
 /**
  * Data access used by every page. All functions are cached with the Cache
@@ -339,6 +343,35 @@ export async function getFaqs(): Promise<FaqSection[]> {
 
   if (!isShopifyConfigured) return [];
   return groupFaqs(await fetchFaqs());
+}
+
+/**
+ * The store's latest reviews (store and products, newest first) and its overall rating, from
+ * Judge.me; null with none or when the field cannot be read (the home section is left out then).
+ * Judge.me's field changes send no webhook: the "catalog" profile brings new ones in within a minute or two.
+ */
+export async function getStoreReviews(): Promise<ReviewSummary | null> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag("reviews");
+
+  if (!isShopifyConfigured) return null;
+  return fetchStoreReviews().catch(() => null);
+}
+
+/** One product's reviews and star breakdown; null for a product without reviews. */
+export async function getProductReviews(product: Product): Promise<ProductReviews | null> {
+  if (!product.rating?.count || !isSafeHandle(product.handle)) return null;
+  return getProductReviewsCached(product.handle, product.title);
+}
+
+async function getProductReviewsCached(handle: string, title: string): Promise<ProductReviews | null> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag("reviews", `product:${handle}`);
+
+  if (!isShopifyConfigured) return null;
+  return fetchProductReviews({ handle, title }).catch(() => null);
 }
 
 async function getSizeGuides(): Promise<SizeGuide[]> {

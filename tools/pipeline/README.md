@@ -82,7 +82,7 @@ credentials come from `PIPELINE_ENV_FILE` (default `./.env`, ignored by git): `S
 
 | Script | What it does |
 | --- | --- |
-| `node define-metafields.mjs` | Creates the field definitions above in the store (safe to run again). |
+| `node define-metafields.mjs` | Creates the field definitions above in the store (safe to run again), and opens Judge.me's review fields (`judgeme.reviews_grid`, `judgeme.review_widget_data`) for the site to read. |
 | `node generate.mjs --dry-run` | Lists every product and what the pipeline would do with it. |
 | `node generate.mjs --check` | Counts the products that need a run (the Action's first step; needs no 3D tools). |
 | `node generate.mjs [handle ...] [--max n]` | Processes the products that need it (or exactly these). |

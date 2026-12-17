@@ -4,6 +4,7 @@ import { balancedRows } from "@/lib/format";
 
 import { cleanDescriptionHtml } from "./description";
 import type { FaqEntry } from "./faq";
+import { parseProductReviews, parseRating, parseStoreReviews, type ProductReviews, type ReviewSummary } from "./reviews";
 import { parseSizeTable } from "./size-table";
 import { toConfirm, unitDiscount, type Discounts, type PricedLine } from "./discounts";
 import type {
@@ -167,6 +168,8 @@ const PRODUCT_FIELDS = /* GraphQL */ `
     model3d: metafield(namespace: "custom", key: "model_3d") { reference { ... on GenericFile { url } } }
     model3dHd: metafield(namespace: "custom", key: "model_3d_hd") { reference { ... on GenericFile { url } } }
     model3dView: metafield(namespace: "custom", key: "model_3d_view") { value }
+    rating: metafield(namespace: "reviews", key: "rating") { value }
+    ratingCount: metafield(namespace: "reviews", key: "rating_count") { value }
   }
   ${SIZE_GUIDE_FIELDS}
 `;
@@ -375,6 +378,8 @@ interface RawProduct {
   model3d?: RawFileRef | null;
   model3dHd?: RawFileRef | null;
   model3dView?: RawValue | null;
+  rating?: RawValue | null;
+  ratingCount?: RawValue | null;
 }
 
 interface RawCollection {
@@ -557,6 +562,7 @@ function mapProduct(raw: RawProduct): Product {
     collections: raw.collections.nodes.map((c) => c.handle),
     tags: raw.tags,
     model3d: resolveModel(raw),
+    rating: parseRating(raw.rating?.value, raw.ratingCount?.value),
   };
 }
 
@@ -772,6 +778,51 @@ export async function fetchDiscountStickers(): Promise<Record<string, string>> {
   return Object.fromEntries(
     entries.flatMap(([title, entry]) => (typeof entry?.url === "string" && entry.url.startsWith("https://cdn.shopify.com/") ? [[title, entry.url]] : [])),
   );
+}
+
+/**
+ * Reads a Judge.me field, asking again (after a short pause) when it comes back empty. The
+ * Storefront API answers null for these fields now and then even though they are there (seen on
+ * 2026-12-16, about one answer in three and in runs of several, while their new definitions spread
+ * through Shopify; the older rating fields were steady). The pauses grow (about 4 s in all) to get
+ * past a run. If every try is empty the reviews are left out until the cache's next refresh (a
+ * minute), when they are read again.
+ */
+async function judgeMeField(read: () => Promise<string | null | undefined>, attempts = 6): Promise<string | null> {
+  for (let i = 0; i < attempts; i++) {
+    if (i) await new Promise((resolve) => setTimeout(resolve, 250 * i));
+    const value = await read();
+    if (value) return value;
+  }
+  return null;
+}
+
+/** The store's latest reviews (Judge.me's field `judgeme.reviews_grid`): store and product reviews together. */
+export async function fetchStoreReviews(): Promise<ReviewSummary | null> {
+  const value = await judgeMeField(async () => {
+    const data = await shopifyFetch<{ shop: { metafield: RawValue | null } }>(
+      /* GraphQL */ `query StoreReviews { shop { metafield(namespace: "judgeme", key: "reviews_grid") { value } } }`,
+    );
+    return data.shop.metafield?.value;
+  });
+  return parseStoreReviews(value);
+}
+
+/**
+ * One product's reviews and star breakdown (Judge.me's field `judgeme.review_widget_data`). Only
+ * asked for products whose rating fields say they have reviews.
+ */
+export async function fetchProductReviews(product: { handle: string; title: string }): Promise<ProductReviews | null> {
+  const value = await judgeMeField(async () => {
+    const data = await shopifyFetch<{ product: { metafield: RawValue | null } | null }>(
+      /* GraphQL */ `query ProductReviews($handle: String!) {
+        product(handle: $handle) { metafield(namespace: "judgeme", key: "review_widget_data") { value } }
+      }`,
+      { handle: product.handle },
+    );
+    return data.product?.metafield?.value;
+  });
+  return parseProductReviews(value, product);
 }
 
 /** The variants on sale in every listed product, one list per product. */

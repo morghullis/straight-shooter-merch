@@ -92,6 +92,22 @@ export const SHOP_FIELDS = {
     description: "Written by the asset pipeline: the sticker of each discount, by name. Remove an entry to have it made again." },
 };
 
+/**
+ * Judge.me's own fields (it writes them; the site only reads them). Judge.me leaves them unreadable
+ * by the storefront, so these definitions only open them for reading: the store's latest reviews
+ * (home page) and each product's reviews and star breakdown (product page). The stars on cards come
+ * from Shopify's standard `reviews.rating` / `reviews.rating_count`, readable already.
+ */
+export const JUDGEME_NAMESPACE = "judgeme";
+export const JUDGEME_SHOP_FIELDS = {
+  reviewsGrid: { key: "reviews_grid", name: "Judge.me reviews", type: "json", storefront: true,
+    description: "Written by Judge.me: the store's latest reviews. Read by the home page." },
+};
+export const JUDGEME_PRODUCT_FIELDS = {
+  reviewWidget: { key: "review_widget_data", name: "Judge.me product reviews", type: "json", storefront: true,
+    description: "Written by Judge.me: the product's reviews and star breakdown. Read by the product page." },
+};
+
 export const COLLECTION_FIELDS = {
   shortTitle: { key: "short_title", name: "Short title", type: "single_line_text_field", storefront: true,
     description: "Name in the navigation and on the home tile label (defaults to the title)." },
