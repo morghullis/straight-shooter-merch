@@ -1,16 +1,14 @@
 /**
- * Customer reviews, as Judge.me keeps them in Shopify's fields:
+ * Customer reviews from Judge.me, in two places in Shopify:
  *
  * - every product: `reviews.rating` + `reviews.rating_count` (Shopify's standard rating fields,
  *   which Judge.me fills), for the stars on cards;
- * - every product: `judgeme.review_widget_data` (JSON: totals, breakdown and the latest reviews),
- *   for the product page;
- * - the store: `judgeme.reviews_grid` (JSON: the latest reviews of the store and of every product),
- *   for the home page.
+ * - the store: `custom.reviews` (JSON), the short list the site shows: the store's latest reviews
+ *   (home page) and each product's totals, star breakdown and latest reviews (product page). Copied
+ *   from Judge.me's own fields by tools/pipeline/reviews-sync.mjs, with only what the site shows
+ *   (the reviewer as "First L."). Judge.me's fields stay unreadable by the storefront.
  *
- * Judge.me rewrites these fields when a review comes in. The storefront may read the two JSON fields
- * because they have definitions with storefront access (created 2026-12-16). Everything here is
- * parsed defensively: a field Judge.me reshapes gives no reviews, never a broken page.
+ * Parsed defensively: a field in another shape gives no reviews, never a broken page.
  */
 
 export interface Rating {
@@ -47,6 +45,16 @@ export interface ProductReviews extends ReviewSummary {
   breakdown: { stars: number; count: number }[];
 }
 
+export interface ReviewData {
+  store: ReviewSummary | null;
+  /** By product handle; only products with reviews. */
+  products: Record<string, ProductReviews>;
+}
+
+/** The format of `custom.reviews` this site reads (`REVIEWS_VERSION` in tools/pipeline/lib/reviews.mjs). */
+const VERSION = 1;
+const HANDLE = /^[a-z0-9][a-z0-9-]*$/;
+
 type Json = Record<string, unknown>;
 
 const isObject = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -68,81 +76,60 @@ function parseObject(value: string | null | undefined): Json | null {
   }
 }
 
-/** "Darren Purnell" → "Darren P."; "CHERYL" → "Cheryl"; a reviewer who chose to stay anonymous → "Anonymous". */
-export function reviewerName(name: string, anonymous = false): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  if (anonymous || !words.length) return "Anonymous";
-  // A name typed all in capitals or all in lower case is shown capitalised; one with its own mix is kept.
-  const tidy = (w: string) => (w === w.toUpperCase() || w === w.toLowerCase() ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : w);
-  const first = tidy(words[0]);
-  return words.length > 1 ? `${first} ${words[words.length - 1].charAt(0).toUpperCase()}.` : first;
-}
-
-/** The product handle in a Judge.me product link ("/products/hoodie" → "hoodie"); null for the store. */
-function handleOf(url: string): string | null {
-  const match = /^\/products\/([a-z0-9][a-z0-9-]*)\/?(?:[?#].*)?$/i.exec(url);
-  return match ? match[1].toLowerCase() : null;
-}
-
 function parseReview(raw: unknown): Review | null {
   if (!isObject(raw)) return null;
   const rating = Math.round(number(raw.rating));
+  const id = text(raw.id);
   const body = text(raw.body);
-  const id = text(raw.uuid);
   if (!id || !body || rating < 1 || rating > 5) return null;
 
-  const author = reviewerName(text(raw.reviewer_name), raw.is_anonymous_reviewer === true);
-  const handle = raw.is_shop_review === true ? null : handleOf(text(raw.product_url));
-  const image = text(raw.product_pictures_url);
+  const author = text(raw.author) || "Anonymous";
+  const p = isObject(raw.product) ? raw.product : null;
+  const handle = text(p?.handle);
+  const image = text(p?.image);
   return {
     id,
     rating,
     body,
     author,
-    initial: author === "Anonymous" ? "?" : author.charAt(0),
-    verified: raw.verified_buyer === true,
-    date: text(raw.created_at),
-    product: handle
-      ? { handle, title: text(raw.product_title), image: image.startsWith("https://cdn.shopify.com/") ? image : null }
-      : null,
+    initial: author === "Anonymous" ? "?" : author.charAt(0).toUpperCase(),
+    verified: raw.verified === true,
+    date: text(raw.date),
+    product:
+      p && HANDLE.test(handle)
+        ? { handle, title: text(p.title), image: image.startsWith("https://cdn.shopify.com/") ? image : null }
+        : null,
   };
 }
 
-function reviewsIn(list: unknown): Review[] {
-  const reviews = isObject(list) && Array.isArray(list.reviews) ? list.reviews : Array.isArray(list) ? list : [];
-  return reviews.map(parseReview).filter((r): r is Review => r !== null);
-}
+const reviewsIn = (list: unknown) => (Array.isArray(list) ? list.map(parseReview).filter((r): r is Review => r !== null) : []);
 
-const newestFirst = (a: Review, b: Review) => b.date.localeCompare(a.date);
-
-/** The store's `judgeme.reviews_grid` field: every review (store and products), newest first. */
-export function parseStoreReviews(value: string | null | undefined): ReviewSummary | null {
-  const grid = parseObject(value);
-  if (!grid) return null;
-  const reviews = reviewsIn(grid.all_reviews).sort(newestFirst);
-  const count = Math.round(number(grid.number_of_reviews)) || reviews.length;
-  const average = number(grid.average_rating);
-  if (!reviews.length || !count || average <= 0) return null;
-  return { average, count, reviews };
-}
-
-/** A product's `judgeme.review_widget_data` field: its reviews, totals and star breakdown. */
-export function parseProductReviews(value: string | null | undefined, product: { handle: string; title: string }): ProductReviews | null {
+/** The store's `custom.reviews` field: the store's latest reviews and each product's. */
+export function parseReviewData(value: string | null | undefined): ReviewData | null {
   const data = parseObject(value);
-  if (!data) return null;
-  const reviews = reviewsIn(data.reviews)
-    .map((r) => ({ ...r, product: r.product ?? { handle: product.handle, title: product.title, image: null } }))
-    .sort(newestFirst);
-  const count = Math.round(number(data.number_of_reviews));
-  const average = number(data.average_rating);
-  if (!count || average <= 0) return null;
+  if (!data || data.version !== VERSION) return null;
 
-  const histogram = Array.isArray(data.histogram) ? data.histogram.filter(isObject) : [];
-  const breakdown = [5, 4, 3, 2, 1].map((stars) => ({
-    stars,
-    count: Math.round(number(histogram.find((h) => number(h.rating) === stars)?.frequency)),
-  }));
-  return { average, count, reviews, breakdown };
+  const s = isObject(data.store) ? data.store : null;
+  const storeReviews = reviewsIn(s?.reviews);
+  const storeCount = Math.round(number(s?.count));
+  const storeAverage = Math.min(5, number(s?.average));
+  const store = storeReviews.length && storeCount > 0 && storeAverage > 0 ? { average: storeAverage, count: storeCount, reviews: storeReviews } : null;
+
+  const products: Record<string, ProductReviews> = {};
+  for (const [handle, raw] of Object.entries(isObject(data.products) ? data.products : {})) {
+    if (!HANDLE.test(handle) || !isObject(raw)) continue;
+    const count = Math.round(number(raw.count));
+    const average = Math.min(5, number(raw.average));
+    if (count <= 0 || average <= 0) continue;
+    const counts = Array.isArray(raw.breakdown) ? raw.breakdown : [];
+    products[handle] = {
+      average,
+      count,
+      breakdown: [5, 4, 3, 2, 1].map((stars, i) => ({ stars, count: Math.max(0, Math.round(number(counts[i]))) })),
+      reviews: reviewsIn(raw.reviews),
+    };
+  }
+  return { store, products };
 }
 
 /** A product's rating from Shopify's standard fields (`reviews.rating` is JSON: `{"value":"4.5",...}`). */

@@ -4,7 +4,7 @@ import { balancedRows } from "@/lib/format";
 
 import { cleanDescriptionHtml } from "./description";
 import type { FaqEntry } from "./faq";
-import { parseProductReviews, parseRating, parseStoreReviews, type ProductReviews, type ReviewSummary } from "./reviews";
+import { parseRating, parseReviewData, type ReviewData } from "./reviews";
 import { parseSizeTable } from "./size-table";
 import { toConfirm, unitDiscount, type Discounts, type PricedLine } from "./discounts";
 import type {
@@ -781,48 +781,21 @@ export async function fetchDiscountStickers(): Promise<Record<string, string>> {
 }
 
 /**
- * Reads a Judge.me field, asking again (after a short pause) when it comes back empty. The
- * Storefront API answers null for these fields now and then even though they are there (seen on
- * 2026-12-16, about one answer in three and in runs of several, while their new definitions spread
- * through Shopify; the older rating fields were steady). The pauses grow (about 4 s in all) to get
- * past a run. If every try is empty the reviews are left out until the cache's next refresh (a
- * minute), when they are read again.
+ * The reviews the site shows (the store's field `custom.reviews`, written by
+ * tools/pipeline/reviews-sync.mjs). Asks again, after a growing pause, when the field comes back
+ * empty: the sync always writes it, and the Storefront API answered null now and then for fields
+ * with new definitions (2026-12-16, about one answer in three, sometimes several in a row). If every
+ * try is empty the reviews are left out until the cache's next refresh, a minute later.
  */
-async function judgeMeField(read: () => Promise<string | null | undefined>, attempts = 6): Promise<string | null> {
+export async function fetchReviewData(attempts = 6): Promise<ReviewData | null> {
   for (let i = 0; i < attempts; i++) {
     if (i) await new Promise((resolve) => setTimeout(resolve, 250 * i));
-    const value = await read();
-    if (value) return value;
+    const data = await shopifyFetch<{ shop: { metafield: RawValue | null } }>(
+      /* GraphQL */ `query Reviews { shop { metafield(namespace: "custom", key: "reviews") { value } } }`,
+    );
+    if (data.shop.metafield?.value) return parseReviewData(data.shop.metafield.value);
   }
   return null;
-}
-
-/** The store's latest reviews (Judge.me's field `judgeme.reviews_grid`): store and product reviews together. */
-export async function fetchStoreReviews(): Promise<ReviewSummary | null> {
-  const value = await judgeMeField(async () => {
-    const data = await shopifyFetch<{ shop: { metafield: RawValue | null } }>(
-      /* GraphQL */ `query StoreReviews { shop { metafield(namespace: "judgeme", key: "reviews_grid") { value } } }`,
-    );
-    return data.shop.metafield?.value;
-  });
-  return parseStoreReviews(value);
-}
-
-/**
- * One product's reviews and star breakdown (Judge.me's field `judgeme.review_widget_data`). Only
- * asked for products whose rating fields say they have reviews.
- */
-export async function fetchProductReviews(product: { handle: string; title: string }): Promise<ProductReviews | null> {
-  const value = await judgeMeField(async () => {
-    const data = await shopifyFetch<{ product: { metafield: RawValue | null } | null }>(
-      /* GraphQL */ `query ProductReviews($handle: String!) {
-        product(handle: $handle) { metafield(namespace: "judgeme", key: "review_widget_data") { value } }
-      }`,
-      { handle: product.handle },
-    );
-    return data.product?.metafield?.value;
-  });
-  return parseProductReviews(value, product);
 }
 
 /** The variants on sale in every listed product, one list per product. */

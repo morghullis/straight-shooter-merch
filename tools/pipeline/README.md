@@ -82,12 +82,13 @@ credentials come from `PIPELINE_ENV_FILE` (default `./.env`, ignored by git): `S
 
 | Script | What it does |
 | --- | --- |
-| `node define-metafields.mjs` | Creates the field definitions above in the store (safe to run again), and opens Judge.me's review fields (`judgeme.reviews_grid`, `judgeme.review_widget_data`) for the site to read. |
+| `node define-metafields.mjs` | Creates the field definitions above in the store (safe to run again). |
 | `node generate.mjs --dry-run` | Lists every product and what the pipeline would do with it. |
 | `node generate.mjs --check` | Counts the products that need a run (the Action's first step; needs no 3D tools). |
 | `node generate.mjs [handle ...] [--max n]` | Processes the products that need it (or exactly these). |
 | `node generate.mjs <handle> --from-glb file.glb --local out/` | Optimises and renders a GLB into `out/` without Meshy or Shopify: a free test. |
 | `node generate.mjs <handle> --from-glb file.glb` | Redoes a product's art from a GLB you made or fixed by hand (no credits). |
+| `node reviews-sync.mjs [--dry-run]` | Copies the Judge.me reviews the site shows into the store's field `custom.reviews` (only stars, words, first name and last initial, date, product), when they changed. Run by the *Reviews sync* Action. |
 | `node stickers.mjs [--check]` | Makes the stickers of the discounts that have none (`--check` only counts them). |
 | `node coupon-sync.mjs [--dry-run]` | Keeps what is on offer out of the coupon codes (tag `auto-discounted`, collection Coupon eligible). No credits. |
 | `node import-site-assets.mjs site-assets.json` | Moved the site's existing art into Shopify (done once; `site-assets.json` is what it imported). |
