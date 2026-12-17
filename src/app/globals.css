@@ -468,6 +468,16 @@ html:not(:has(.announcement-bar)) {
   }
 }
 
+/* A star just chosen in the review form. */
+@keyframes star-pop {
+  40% {
+    scale: 1.28;
+  }
+  to {
+    scale: 1;
+  }
+}
+
 @keyframes pop-in {
   from {
     opacity: 0;

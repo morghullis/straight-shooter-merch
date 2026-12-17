@@ -2,7 +2,7 @@ import { copy } from "@/config/copy";
 import { formatRating } from "@/lib/catalog/reviews";
 import { cn } from "@/lib/cn";
 
-const STAR = "M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z";
+export const STAR_PATH = "M12 2.6l2.9 5.9 6.5.95-4.7 4.6 1.1 6.45L12 17.45 6.2 20.5l1.1-6.45-4.7-4.6 6.5-.95z";
 
 /**
  * Five stars filled to the rating (halves and parts too: each star fills by its own share), gold on
@@ -32,12 +32,12 @@ export function Stars({
         return (
           <span key={i} className="relative block size-[1em]">
             <svg viewBox="0 0 24 24" aria-hidden="true" className={cn("absolute inset-0 size-full fill-current", trackClassName)}>
-              <path d={STAR} />
+              <path d={STAR_PATH} />
             </svg>
             {fill > 0 && (
               <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="block size-[1em] fill-current">
-                  <path d={STAR} />
+                  <path d={STAR_PATH} />
                 </svg>
               </span>
             )}

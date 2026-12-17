@@ -21,6 +21,7 @@ import { site } from "@/config/site";
 import { getProduct, getProductReviews, getProducts, getRelatedProducts, getSizeGuide } from "@/lib/catalog";
 import { pickerPhotos } from "@/lib/catalog/options";
 import { formatRating } from "@/lib/catalog/reviews";
+import { WRITE_REVIEW_ID } from "@/lib/reviews/submit";
 import { isWomens } from "@/lib/catalog/order";
 import { isSafeHandle } from "@/lib/format";
 import { productJsonLd } from "@/lib/product-jsonld";
@@ -62,32 +63,32 @@ export default function ProductPage({ params }: PageProps<"/products/[handle]">)
   );
 }
 
-/** The stars by the title; a link to the reviews when the page shows them. */
-function RatingLine({ value, count, linked }: { value: number; count: number; linked: boolean }) {
+/**
+ * The stars by the title, a link down to the reviews. With no reviews yet: empty stars and "Be the
+ * first to review", which opens the review form.
+ */
+function RatingLine({ rating }: { rating: { value: number; count: number } | null }) {
   const className = "group mt-2.5 inline-flex min-h-6 items-center gap-2 font-nav text-[0.75rem] font-semibold tracking-[0.1em] text-black/60 uppercase";
-  const inner = (
-    <>
+  if (!rating) {
+    return (
+      <a href={`#${WRITE_REVIEW_ID}`} className={className}>
+        <Stars value={0} decorative className="text-[0.9375rem]" trackClassName="text-black/15" />
+        <span className="underline-offset-2 group-hover:text-black group-hover:underline">{copy.reviews.first}</span>
+      </a>
+    );
+  }
+  const { value, count } = rating;
+  return (
+    <a href="#reviews" className={className}>
+      <span className="sr-only">{copy.reviews.jump(formatRating(value), count)}</span>
       <Stars value={value} decorative className="text-[0.9375rem]" trackClassName="text-black/15" />
       <span aria-hidden="true" className="text-black tabular-nums">
         {formatRating(value)}
       </span>
-      <span aria-hidden="true" className={linked ? "underline-offset-2 group-hover:underline" : undefined}>
+      <span aria-hidden="true" className="underline-offset-2 group-hover:underline">
         {copy.reviews.count(count)}
       </span>
-    </>
-  );
-  return linked ? (
-    <a href="#reviews" className={className}>
-      <span className="sr-only">{copy.reviews.jump(formatRating(value), count)}</span>
-      {inner}
     </a>
-  ) : (
-    <p className={className}>
-      <span className="sr-only">
-        {copy.reviews.rated(formatRating(value))}, {copy.reviews.count(count)}
-      </span>
-      {inner}
-    </p>
   );
 }
 
@@ -199,7 +200,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[handle]">, 
                 <h1 className="mt-2 font-display text-[clamp(2.75rem,8vw,3.75rem)] leading-[0.95] font-extrabold tracking-[-0.01em] [word-spacing:0.05em] uppercase">
                   {product.title}
                 </h1>
-                {rating && <RatingLine value={rating.value} count={rating.count} linked={Boolean(reviews)} />}
+                <RatingLine rating={rating} />
                 <ProductTagline product={product} />
 
                 <div className="mt-5">
@@ -217,7 +218,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[handle]">, 
         </section>
       </VariantProvider>
 
-      {reviews && <ProductReviews reviews={reviews} />}
+      <ProductReviews reviews={reviews} rating={rating} product={product} />
 
       {related.length > 0 && (
         <section
