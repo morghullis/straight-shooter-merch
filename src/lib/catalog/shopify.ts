@@ -4,6 +4,7 @@ import { balancedRows } from "@/lib/format";
 
 import { cleanDescriptionHtml } from "./description";
 import type { FaqEntry } from "./faq";
+import { parseRating, parseReviewData, type ReviewData } from "./reviews";
 import { parseSizeTable } from "./size-table";
 import { toConfirm, unitDiscount, type Discounts, type PricedLine } from "./discounts";
 import type {
@@ -167,6 +168,8 @@ const PRODUCT_FIELDS = /* GraphQL */ `
     model3d: metafield(namespace: "custom", key: "model_3d") { reference { ... on GenericFile { url } } }
     model3dHd: metafield(namespace: "custom", key: "model_3d_hd") { reference { ... on GenericFile { url } } }
     model3dView: metafield(namespace: "custom", key: "model_3d_view") { value }
+    rating: metafield(namespace: "reviews", key: "rating") { value }
+    ratingCount: metafield(namespace: "reviews", key: "rating_count") { value }
   }
   ${SIZE_GUIDE_FIELDS}
 `;
@@ -375,6 +378,8 @@ interface RawProduct {
   model3d?: RawFileRef | null;
   model3dHd?: RawFileRef | null;
   model3dView?: RawValue | null;
+  rating?: RawValue | null;
+  ratingCount?: RawValue | null;
 }
 
 interface RawCollection {
@@ -557,6 +562,7 @@ function mapProduct(raw: RawProduct): Product {
     collections: raw.collections.nodes.map((c) => c.handle),
     tags: raw.tags,
     model3d: resolveModel(raw),
+    rating: parseRating(raw.rating?.value, raw.ratingCount?.value),
   };
 }
 
@@ -772,6 +778,24 @@ export async function fetchDiscountStickers(): Promise<Record<string, string>> {
   return Object.fromEntries(
     entries.flatMap(([title, entry]) => (typeof entry?.url === "string" && entry.url.startsWith("https://cdn.shopify.com/") ? [[title, entry.url]] : [])),
   );
+}
+
+/**
+ * The reviews the site shows (the store's field `custom.reviews`, written by
+ * tools/pipeline/reviews-sync.mjs). Asks again, after a growing pause, when the field comes back
+ * empty: the sync always writes it, and the Storefront API answered null now and then for fields
+ * with new definitions (2026-12-16, about one answer in three, sometimes several in a row). If every
+ * try is empty the reviews are left out until the cache's next refresh, a minute later.
+ */
+export async function fetchReviewData(attempts = 6): Promise<ReviewData | null> {
+  for (let i = 0; i < attempts; i++) {
+    if (i) await new Promise((resolve) => setTimeout(resolve, 250 * i));
+    const data = await shopifyFetch<{ shop: { metafield: RawValue | null } }>(
+      /* GraphQL */ `query Reviews { shop { metafield(namespace: "custom", key: "reviews") { value } } }`,
+    );
+    if (data.shop.metafield?.value) return parseReviewData(data.shop.metafield.value);
+  }
+  return null;
 }
 
 /** The variants on sale in every listed product, one list per product. */

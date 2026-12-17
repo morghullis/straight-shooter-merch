@@ -35,6 +35,8 @@ export const home = {
   stripLead: { collection: "the-stephen-a-smith-show", slots: 3 },
   /** The showroom's pieces: one product per Shopify product type, in this order. */
   showroomTypes: ["Hoodie", "Hat", "Tee"],
+  /** "The Fans Have Spoken": how many reviews it shows, and the fewest stars a review needs to be one of them. */
+  reviews: { count: 5, minStars: 4 },
 } as const;
 
 /**

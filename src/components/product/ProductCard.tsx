@@ -3,9 +3,11 @@ import Link from "next/link";
 import { copy } from "@/config/copy";
 import type { Product } from "@/lib/catalog";
 import { saleOf } from "@/lib/catalog/discounts";
+import { formatRating } from "@/lib/catalog/reviews";
 import { galleryPhotos, pickerPhotos } from "@/lib/catalog/options";
 import { isWomens } from "@/lib/catalog/order";
 import { Price } from "@/components/ui/Price";
+import { Stars } from "@/components/ui/Stars";
 import { listPrice, numericId } from "@/lib/catalog/variants";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/format";
@@ -47,6 +49,7 @@ export function ProductCard({ product, priority = false, size = "sm", rail = fal
   const sizes = lg ? sizeList(product) : [];
   const { price, from, compareAt } = listPrice(product);
   const sale = saleOf(product);
+  const rating = product.rating;
   const imageSizes = lg
     ? "(min-width: 1326px) 20.4vw, (min-width: 1024px) 270px, (min-width: 640px) 33vw, 50vw"
     : "(min-width: 1326px) 13vw, (min-width: 1024px) 173px, (min-width: 640px) 33vw, 50vw";
@@ -78,15 +81,27 @@ export function ProductCard({ product, priority = false, size = "sm", rail = fal
           Every card has the same rows above the price (one for the show, two for the name, kept
           even when empty or short), so the prices of a row line up at the same height.
         */}
-        <p
-          aria-hidden={label ? undefined : true}
+        {/* The show on the left; the stars on the right of the same row, so cards with and without reviews stay even. */}
+        <div
           className={cn(
-            "truncate px-[0.1875rem] font-nav font-semibold tracking-[0.1em] text-gold-soft uppercase",
+            "flex items-center justify-between gap-2 px-[0.1875rem] font-nav font-semibold tracking-[0.1em] uppercase",
             lg ? "mt-2.5 text-[0.625rem] leading-[0.875rem]" : "mt-[0.375rem] text-[0.5rem] leading-[0.6875rem]",
           )}
         >
-          {label || " "}
-        </p>
+          <p aria-hidden={label ? undefined : true} className="min-w-0 truncate text-gold-soft">
+            {label || " "}
+          </p>
+          {rating && (
+            <p className="flex flex-none items-center gap-[0.35em] tracking-normal text-black/50">
+              <Stars value={rating.value} className={lg ? "text-[0.6875rem]" : "text-[0.5625rem]"} trackClassName="text-black/15" />
+              <span aria-hidden="true" className="text-black/75 tabular-nums">
+                {formatRating(rating.value)}
+              </span>
+              <span aria-hidden="true">({rating.count})</span>
+              <span className="sr-only">{copy.reviews.count(rating.count)}</span>
+            </p>
+          )}
+        </div>
         {/* The name leads: the site's display type (like the tiles and the product page title). */}
         <h3
           className={cn(

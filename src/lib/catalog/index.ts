@@ -23,16 +23,19 @@ import {
   fetchProducts,
   fetchSellableVariants,
   fetchSizeGuides,
+  fetchReviewData,
   isShopifyConfigured,
 } from "./shopify";
 import { cleanDescriptionHtml } from "./description";
 import { groupFaqs, type FaqSection } from "./faq";
 import type { ShopPolicy } from "./shopify";
+import type { ProductReviews, ReviewData, ReviewSummary } from "./reviews";
 import type { Collection, Product, SizeGuide } from "./types";
 
 export type { Collection, Product, ProductColor, ProductDetails, SizeGuide } from "./types";
 export type { ShopPolicy } from "./shopify";
 export type { FaqSection } from "./faq";
+export type { ProductReviews, Rating, Review, ReviewSummary } from "./reviews";
 
 /**
  * Data access used by every page. All functions are cached with the Cache
@@ -339,6 +342,30 @@ export async function getFaqs(): Promise<FaqSection[]> {
 
   if (!isShopifyConfigured) return [];
   return groupFaqs(await fetchFaqs());
+}
+
+/**
+ * The reviews the site shows, from the store's field `custom.reviews` (copied from Judge.me by
+ * tools/pipeline/reviews-sync.mjs); null when it cannot be read. Writing a field sends no webhook:
+ * the "catalog" profile brings changes in within a minute or two.
+ */
+async function getReviewData(): Promise<ReviewData | null> {
+  "use cache";
+  cacheLife("catalog");
+  cacheTag("reviews");
+
+  if (!isShopifyConfigured) return null;
+  return fetchReviewData().catch(() => null);
+}
+
+/** The store's latest reviews (store and products, newest first) and its overall score; null with none. */
+export async function getStoreReviews(): Promise<ReviewSummary | null> {
+  return (await getReviewData())?.store ?? null;
+}
+
+/** One product's reviews and star breakdown; null for a product without reviews. */
+export async function getProductReviews(product: Product): Promise<ProductReviews | null> {
+  return (await getReviewData())?.products[product.handle] ?? null;
 }
 
 async function getSizeGuides(): Promise<SizeGuide[]> {

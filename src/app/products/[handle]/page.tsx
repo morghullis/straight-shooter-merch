@@ -11,13 +11,16 @@ import { ProductMedia } from "@/components/product/ProductMedia";
 import { SizeGuideTable } from "@/components/product/SizeGuide";
 import { TrackProductView } from "@/components/product/TrackProductView";
 import { VariantProvider } from "@/components/product/VariantContext";
+import { ProductReviews } from "@/components/reviews/ProductReviews";
+import { Stars } from "@/components/ui/Stars";
 import { Carousel } from "@/components/ui/Carousel";
 import { Container } from "@/components/ui/Container";
 import { copy } from "@/config/copy";
 import { modelSpecFor } from "@/config/models";
 import { site } from "@/config/site";
-import { getProduct, getProducts, getRelatedProducts, getSizeGuide } from "@/lib/catalog";
+import { getProduct, getProductReviews, getProducts, getRelatedProducts, getSizeGuide } from "@/lib/catalog";
 import { pickerPhotos } from "@/lib/catalog/options";
+import { formatRating } from "@/lib/catalog/reviews";
 import { isWomens } from "@/lib/catalog/order";
 import { isSafeHandle } from "@/lib/format";
 import { productJsonLd } from "@/lib/product-jsonld";
@@ -59,6 +62,35 @@ export default function ProductPage({ params }: PageProps<"/products/[handle]">)
   );
 }
 
+/** The stars by the title; a link to the reviews when the page shows them. */
+function RatingLine({ value, count, linked }: { value: number; count: number; linked: boolean }) {
+  const className = "group mt-2.5 inline-flex min-h-6 items-center gap-2 font-nav text-[0.75rem] font-semibold tracking-[0.1em] text-black/60 uppercase";
+  const inner = (
+    <>
+      <Stars value={value} decorative className="text-[0.9375rem]" trackClassName="text-black/15" />
+      <span aria-hidden="true" className="text-black tabular-nums">
+        {formatRating(value)}
+      </span>
+      <span aria-hidden="true" className={linked ? "underline-offset-2 group-hover:underline" : undefined}>
+        {copy.reviews.count(count)}
+      </span>
+    </>
+  );
+  return linked ? (
+    <a href="#reviews" className={className}>
+      <span className="sr-only">{copy.reviews.jump(formatRating(value), count)}</span>
+      {inner}
+    </a>
+  ) : (
+    <p className={className}>
+      <span className="sr-only">
+        {copy.reviews.rated(formatRating(value))}, {copy.reviews.count(count)}
+      </span>
+      {inner}
+    </p>
+  );
+}
+
 function ProductSkeleton() {
   return (
     <div aria-hidden="true">
@@ -87,7 +119,13 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[handle]">, 
   const product = await getProduct(handle);
   if (!product) notFound();
 
-  const [related, sizeGuide] = await Promise.all([getRelatedProducts(product, 4), getSizeGuide(product)]);
+  const [related, sizeGuide, reviews] = await Promise.all([
+    getRelatedProducts(product, 4),
+    getSizeGuide(product),
+    getProductReviews(product),
+  ]);
+  // The score by the title: the review field's own totals when it can be read, else Shopify's rating fields.
+  const rating = reviews ? { value: reviews.average, count: reviews.count } : (product.rating ?? null);
 
   // The product for search engines and AI assistants (each size/colour with its price and stock),
   // and where it sits in the shop.
@@ -95,7 +133,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[handle]">, 
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
-      productJsonLd(product, url, site.shortName),
+      productJsonLd(product, url, site.shortName, reviews),
       {
         "@type": "BreadcrumbList",
         itemListElement: [
@@ -161,6 +199,7 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[handle]">, 
                 <h1 className="mt-2 font-display text-[clamp(2.75rem,8vw,3.75rem)] leading-[0.95] font-extrabold tracking-[-0.01em] [word-spacing:0.05em] uppercase">
                   {product.title}
                 </h1>
+                {rating && <RatingLine value={rating.value} count={rating.count} linked={Boolean(reviews)} />}
                 <ProductTagline product={product} />
 
                 <div className="mt-5">
@@ -177,6 +216,8 @@ async function ProductDetails({ params }: Pick<PageProps<"/products/[handle]">, 
           </div>
         </section>
       </VariantProvider>
+
+      {reviews && <ProductReviews reviews={reviews} />}
 
       {related.length > 0 && (
         <section

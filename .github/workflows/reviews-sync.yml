@@ -1,0 +1,44 @@
+# Copies the Judge.me reviews the site shows into the store's field `custom.reviews`
+# (tools/pipeline/reviews-sync.mjs: stars, words, first name and last initial, product; nothing else).
+# Started by the site's scheduled function when the review counts change and once an hour
+# (netlify/functions/reviews-sync.mts, through GITHUB_DISPATCH_TOKEN), and by hand from the Actions tab.
+# The schedule below is only a safety net: GitHub delays scheduled runs by hours when busy.
+#
+# Needs the repository secrets SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET and the repository variable
+# SHOPIFY_STORE_DOMAIN (the same as the product assets workflow). Installs nothing.
+name: Reviews sync
+
+on:
+  repository_dispatch:
+    types: [reviews-sync]
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+# One run at a time; a run asked for meanwhile waits and then reads the latest reviews.
+concurrency:
+  group: reviews-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/pipeline
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sync
+        env:
+          SHOPIFY_STORE_DOMAIN: ${{ vars.SHOPIFY_STORE_DOMAIN }}
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+        run: node tools/pipeline/reviews-sync.mjs

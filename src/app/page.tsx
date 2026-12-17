@@ -5,6 +5,7 @@ import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { HeroSection } from "@/components/home/HeroSection";
 import { Marquee } from "@/components/home/Marquee";
 import { Showroom } from "@/components/home/Showroom";
+import { Testimonials } from "@/components/home/Testimonials";
 import { site } from "@/config/site";
 import { absoluteUrl } from "@/lib/seo";
 
@@ -51,8 +52,9 @@ export default function HomePage() {
       <CollectionStrip />
       <FeaturedProducts />
 
-      {/* Below the fold: the 3D showroom and the catchphrases. */}
+      {/* Below the fold: the 3D showroom, what buyers say, and the catchphrases. */}
       <Showroom />
+      <Testimonials />
       <Marquee />
     </>
   );

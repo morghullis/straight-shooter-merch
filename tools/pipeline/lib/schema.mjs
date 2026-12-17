@@ -90,6 +90,8 @@ export const METAOBJECTS = {
 export const SHOP_FIELDS = {
   discountStickers: { key: "discount_stickers", name: "Discount stickers", type: "json", storefront: true,
     description: "Written by the asset pipeline: the sticker of each discount, by name. Remove an entry to have it made again." },
+  reviews: { key: "reviews", name: "Reviews (from Judge.me)", type: "json", storefront: true,
+    description: "Written by reviews-sync.mjs: the Judge.me reviews the site shows (stars, words, first name and last initial, product). Edit reviews in Judge.me, not here." },
 };
 
 export const COLLECTION_FIELDS = {
