@@ -10,15 +10,17 @@ import { getProducts, getStoreReviews, type Review } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 
 /**
- * The reviews the home page shows: the best-rated ones (`home.reviews.minStars` and up) of the
- * store or of a product on the site, the one with the most to say first (it gets the big card),
- * then the newest. The score next to the title counts every review.
+ * The reviews the home page shows: the latest best-rated ones (`home.reviews.minStars` and up) of
+ * the store or of a product on the site (the list comes newest first), with the one that has the
+ * most to say first among them (it gets the big card). The score next to the title counts every review.
  */
 function pick(reviews: Review[], onSite: Set<string>): Review[] {
-  const good = reviews.filter((r) => r.rating >= home.reviews.minStars && (!r.product || onSite.has(r.product.handle)));
-  if (!good.length) return [];
-  const lead = good.reduce((a, b) => (b.body.length > a.body.length ? b : a));
-  return [lead, ...good.filter((r) => r !== lead)].slice(0, home.reviews.count);
+  const latest = reviews
+    .filter((r) => r.rating >= home.reviews.minStars && (!r.product || onSite.has(r.product.handle)))
+    .slice(0, home.reviews.count);
+  if (!latest.length) return [];
+  const lead = latest.reduce((a, b) => (b.body.length > a.body.length ? b : a));
+  return [lead, ...latest.filter((r) => r !== lead)];
 }
 
 /**

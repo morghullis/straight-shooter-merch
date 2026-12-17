@@ -73,7 +73,12 @@ export function narrowReview(raw, fallbackProduct = null) {
   };
 }
 
-const newestFirst = (a, b) => b.date.localeCompare(a.date);
+/** Newest first, by the moment (Judge.me's dates may carry different time zones); undated ones last. */
+const time = (iso) => {
+  const t = Date.parse(iso);
+  return Number.isFinite(t) ? t : 0;
+};
+const newestFirst = (a, b) => time(b.date) - time(a.date);
 
 function reviewsIn(list, fallbackProduct) {
   const reviews = isObject(list) && Array.isArray(list.reviews) ? list.reviews : Array.isArray(list) ? list : [];

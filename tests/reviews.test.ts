@@ -171,3 +171,15 @@ test("the scheduled check asks for a sync only when a product's count changed", 
   assert.equal(countsDiffer(counts("2", null, null)), true);
   assert.equal(countsDiffer(counts("2", null, "oops")), true);
 });
+
+test("the sync orders reviews by the moment, whatever their time zone", () => {
+  const data = buildReviewData({
+    grid: grid([
+      judgeMe({ uuid: "utc-earlier", created_at: "2026-12-01T14:00:00Z" }),
+      judgeMe({ uuid: "eastern-later", created_at: "2026-12-01T10:00:00-05:00" }),
+      judgeMe({ uuid: "undated", created_at: "" }),
+    ]),
+    products: [],
+  });
+  assert.deepEqual(data.store?.reviews.map((r: { id: string }) => r.id), ["eastern-later", "utc-earlier", "undated"]);
+});
