@@ -4,6 +4,7 @@ import { revalidateTag } from "next/cache";
 import { after } from "next/server";
 
 import { isSafeHandle } from "@/lib/format";
+import { dispatchWorkflow } from "@/lib/github-dispatch";
 
 /**
  * Shopify webhook receiver. Point these topics at `https://<your-domain>/api/revalidate`:
@@ -77,23 +78,9 @@ export async function POST(request: Request) {
 
 /**
  * Asks GitHub to run the product-assets workflow now. It checks the whole store (not only this
- * product), so a title or price edit costs nothing: only products that need assets are made.
+ * product), so a title or price edit costs nothing: only products that need assets are made. When
+ * GitHub is not asked, the Action's schedule picks the product up, later.
  */
 async function startAssetPipeline(handle: string) {
-  const token = process.env.GITHUB_DISPATCH_TOKEN;
-  const repo = process.env.GITHUB_DISPATCH_REPO;
-  if (!token || !repo || !/^[\w.-]+\/[\w.-]+$/.test(repo)) return;
-  try {
-    await fetch(`https://api.github.com/repos/${repo}/dispatches`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-      body: JSON.stringify({ event_type: "shopify-product-changed", client_payload: { handle } }),
-    });
-  } catch {
-    // The Action's schedule will pick the product up, later.
-  }
+  await dispatchWorkflow("shopify-product-changed", { handle });
 }

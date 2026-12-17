@@ -1,7 +1,8 @@
 # Copies the Judge.me reviews the site shows into the store's field `custom.reviews`
 # (tools/pipeline/reviews-sync.mjs: stars, words, first name and last initial, product; nothing else).
 # Started by the site's scheduled function when the review counts change and once an hour
-# (netlify/functions/reviews-sync.mts, through GITHUB_DISPATCH_TOKEN), and by hand from the Actions tab.
+# (netlify/functions/reviews-sync.mts, through GITHUB_DISPATCH_TOKEN), right after a customer sends a
+# review from a product page (src/app/review-actions.ts), and by hand from the Actions tab.
 # The schedule below is only a safety net: GitHub delays scheduled runs by hours when busy.
 #
 # Needs the repository secrets SHOPIFY_CLIENT_ID, SHOPIFY_CLIENT_SECRET and the repository variable
@@ -36,9 +37,23 @@ jobs:
         with:
           node-version: 22
 
+      # A review just sent from the site: Judge.me takes a little while to publish it and update its
+      # fields, so this run waits, syncs, and looks once more two minutes later (it writes only on change).
+      - name: Give Judge.me a moment
+        if: github.event.client_payload.reason == 'review sent'
+        run: sleep 45
+
       - name: Sync
         env:
           SHOPIFY_STORE_DOMAIN: ${{ vars.SHOPIFY_STORE_DOMAIN }}
           SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
           SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
         run: node tools/pipeline/reviews-sync.mjs
+
+      - name: Sync again
+        if: github.event.client_payload.reason == 'review sent'
+        env:
+          SHOPIFY_STORE_DOMAIN: ${{ vars.SHOPIFY_STORE_DOMAIN }}
+          SHOPIFY_CLIENT_ID: ${{ secrets.SHOPIFY_CLIENT_ID }}
+          SHOPIFY_CLIENT_SECRET: ${{ secrets.SHOPIFY_CLIENT_SECRET }}
+        run: sleep 120 && node tools/pipeline/reviews-sync.mjs
