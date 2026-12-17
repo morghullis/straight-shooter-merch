@@ -361,10 +361,10 @@ export const copy = {
       errors: {
         rating: "Choose from 1 to 5 stars.",
         title: "Keep the headline under 100 characters, without links.",
-        body: "Write a review of 10 to 2,000 characters.",
+        body: "Write a review of 10 to 2,000 characters, without links.",
         name: "Add your name.",
         email: "That email doesn't look right. Check it and try again.",
-        tooMany: "You've sent a review from here already. Please try again later.",
+        tooMany: "Too many reviews from here. Please try again later.",
         failed: "We couldn't post it right now. Please try again in a moment.",
       },
     },

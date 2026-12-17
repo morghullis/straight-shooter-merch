@@ -46,14 +46,12 @@ export async function sendReview(_prev: ReviewState, form: FormData): Promise<Re
   if (!product || !canSendReviews) return { status: "error", message: t.failed };
 
   const visitor = (await headers()).get("x-nf-client-connection-ip") ?? "unknown";
-  if (
-    !(await allow("review-visitor", visitor, 5, HOUR)) ||
-    // One review per person and product a day (two goes, so a failed send can be tried again).
-    !(await allow("review-email", `${review.email}:${product.handle}`, 2, DAY)) ||
-    !(await allow("review-all", "all", 200, HOUR))
-  ) {
+  if (!(await allow("review-visitor", visitor, 5, HOUR)) || !(await allow("review-all", "all", 200, HOUR))) {
     return { status: "error", message: t.tooMany };
   }
+  // One review per person and product a day (two goes, so a failed send can be tried again). A third
+  // is dropped quietly: the answer never tells anyone whether an email has reviewed a product.
+  if (!(await allow("review-email", `${review.email}:${product.handle}`, 2, DAY))) return { status: "sent" };
 
   try {
     await sendToJudgeMe(review, numericId(product.id));
@@ -61,6 +59,10 @@ export async function sendReview(_prev: ReviewState, form: FormData): Promise<Re
     console.error(`[review] ${error instanceof Error ? error.message : error}`);
     return { status: "error", message: t.failed };
   }
-  after(() => dispatchWorkflow("reviews-sync", { reason: "review sent" }));
+  // The sync is asked at most a few times an hour, however many reviews come in (its 10-minute check
+  // and hourly run catch the rest).
+  after(async () => {
+    if (await allow("review-sync", "all", 4, HOUR)) await dispatchWorkflow("reviews-sync", { reason: "review sent" });
+  });
   return { status: "sent" };
 }

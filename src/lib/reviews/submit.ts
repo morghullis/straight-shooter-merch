@@ -24,6 +24,9 @@ export interface NewReview {
   email: string;
 }
 
+/** A web address: reviews may not carry links. */
+const LINK = /https?:|www\.|\b[a-z0-9-]+\.(?:com|net|org|io|co|ru|xyz|info|biz|shop|store|link|click)\b/i;
+
 /** Line breaks stay; other control characters go; runs of blank lines shrink to one. */
 const tidy = (v: unknown) =>
   typeof v === "string"
@@ -39,9 +42,10 @@ export function cleanReview(input: { rating: unknown; title: unknown; body: unkn
   const rating = typeof input.rating === "string" && /^[1-5]$/.test(input.rating.trim()) ? Number(input.rating.trim()) : 0;
   if (!rating) return { wrong: "rating" };
   const title = tidy(input.title).replace(/\s+/g, " ");
-  if (title.length > TITLE_MAX || /https?:|www\./i.test(title)) return { wrong: "title" };
+  if (title.length > TITLE_MAX || LINK.test(title)) return { wrong: "title" };
+  // No links in the words: reviews are where spam would show up.
   const body = tidy(input.body);
-  if (body.length < BODY_MIN || body.length > BODY_MAX) return { wrong: "body" };
+  if (body.length < BODY_MIN || body.length > BODY_MAX || LINK.test(body)) return { wrong: "body" };
   const lead = cleanLead({ name: input.name, email: input.email });
   if ("wrong" in lead) return lead;
   return { rating, title, body, ...lead };
